@@ -336,15 +336,21 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
 }
 .hero-title {
   font-family: var(--font-display);
-  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  font-size: clamp(2.4rem, 6vw, 4.4rem);
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.08;
   margin-bottom: 20px;
   text-shadow: 0 2px 20px rgba(0,0,0,0.3);
 }
 .hero-title-accent {
+  display: block;
+  font-family: var(--font-body);
+  font-size: clamp(1.3rem, 3vw, 2.2rem);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: 0.01em;
   color: var(--gold-light);
-  font-style: italic;
+  margin-top: 8px;
 }
 .hero-subtitle {
   font-size: clamp(1rem, 2vw, 1.2rem);
@@ -495,9 +501,12 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
   margin-bottom: 10px;
 }
 .house-card-title {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-family: var(--font-body);
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  font-variant-numeric: lining-nums;
   color: var(--text-dark);
 }
 .house-rating { font-size: 0.85rem; color: var(--text-light); }
@@ -576,9 +585,10 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
 .season-card.note { border-color: rgba(201,162,39,0.4); }
 .season-icon { font-size: 2rem; margin-bottom: 14px; }
 .season-card h3 {
-  font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-family: var(--font-body);
+  font-size: 1.2rem;
   font-weight: 700;
+  font-variant-numeric: lining-nums;
   margin-bottom: 8px;
 }
 .season-price {
@@ -841,9 +851,11 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
   margin-bottom: 12px;
 }
 .property-hero-title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  font-weight: 700;
+  font-family: var(--font-body);
+  font-size: clamp(1.9rem, 4.5vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
   margin-bottom: 8px;
 }
 .property-hero-address {

@@ -32,7 +32,7 @@ const CONFIG = {
         { icon: "🍳", text: "Cocina equipada" },
         { icon: "🏊", text: "Piscina privada" },
         { icon: "🌊", text: "Acceso al lago" },
-        { icon: "🔥", text: "Quincho / parrilla" },
+        { icon: "🔥", text: "Quincho propio" },
         { icon: "📶", text: "WiFi" },
         { icon: "📺", text: "TV" },
         { icon: "🌿", text: "Jardín amplio" },
@@ -116,7 +116,7 @@ const CONFIG = {
   },
 
   // ── Horarios ─────────────────────────────────────────────
-  checkinHour:  "12:00",
+  checkinHour:  "12:30",
   checkoutHour: "12:00",
 
   // ── FAQ ──────────────────────────────────────────────────
@@ -124,11 +124,11 @@ const CONFIG = {
     {
       q: "¿El precio es por noche o por día?",
       a: `El valor publicado es <strong>por noche, no por día</strong>.<br><br>
-        Cada noche corresponde desde las <strong>12:00 hrs (check-in)</strong> hasta las <strong>12:00 hrs del día siguiente (check-out)</strong>.<br><br>
+        Cada noche corresponde desde las <strong>12:30 hrs (check-in)</strong> hasta las <strong>12:00 hrs del día siguiente (check-out)</strong>.<br><br>
         <ul>
-          <li>📌 <strong>Ejemplo:</strong> si ingresas el viernes desde las 12:00 y te retiras el domingo hasta las 12:00, corresponde a <strong>2 noches</strong> (viernes y sábado), no a 3 días.</li>
-          <li>🏠 <strong>Casa 1 – Santa Eliana 294:</strong> $120.000 por noche (hasta 8 personas).</li>
-          <li>🏡 <strong>Cabaña 1 y Cabaña 2 – Santa Eliana 353:</strong> $100.000 por noche cada una (hasta 8 personas).</li>
+          <li>📌 <strong>Ejemplo:</strong> si ingresas el viernes desde las 12:30 y te retiras el domingo hasta las 12:00, corresponde a <strong>2 noches</strong> (viernes y sábado), no a 3 días.</li>
+          <li>🏠 <strong>Casa 1 – Santa Eliana 294:</strong> $120.000 por noche (hasta 8 personas, adultos y niños incluidos).</li>
+          <li>🏡 <strong>Cabaña 1 y Cabaña 2 – Santa Eliana 353:</strong> $100.000 por noche cada una (hasta 8 personas, adultos y niños incluidos).</li>
         </ul>`
     },
     {
@@ -149,13 +149,13 @@ const CONFIG = {
     },
     {
       q: "¿Por qué se cobran los niños igual que los adultos?",
-      a: `Los niños generan los mismos —o más— costos operativos que los adultos:
+      a: `Los niños generan los mismos (o más) costos operativos que los adultos:
         <ul>
           <li>🚿 <strong>Duchas:</strong> consumen gas y agua igual que un adulto</li>
           <li>🏊 <strong>Piscina:</strong> los niños son quienes más usan la piscina, generando mayor consumo de cloro y mantenimiento</li>
           <li>💧 <strong>Agua y gas:</strong> el consumo se calcula por uso, no por edad</li>
         </ul>
-        Por eso, adultos y niños se contabilizan por igual.`
+        Por eso, <strong>adultos y niños se consideran dentro de la contabilización de las 8 personas</strong> incluidas en el valor base y se cobran por igual si superan ese número.`
     },
     {
       q: "¿La Casa 1 y las Cabañas son el mismo terreno?",
@@ -167,12 +167,11 @@ const CONFIG = {
     },
     {
       q: "¿Cuántas personas puede alojar cada propiedad?",
-      a: `Cada propiedad tiene una capacidad base de hasta <strong>8 personas</strong> incluidas en el valor publicado.<br><br>
-        Si supera las 8 personas, cada persona adicional tiene un costo extra:
+      a: `Cada propiedad tiene una capacidad base de hasta <strong>8 personas</strong> incluidas en el valor publicado. <strong>Tanto adultos como niños se consideran dentro de esta contabilización de 8 personas.</strong><br><br>
+        Si el total entre adultos y niños supera las 8 personas, cada persona adicional tiene un costo extra:
         <ul>
           <li>👥 <strong>Persona extra (sobre 8):</strong> +$10.000 por persona por noche</li>
-        </ul>
-        Adultos y niños se contabilizan por igual.`
+        </ul>`
     },
     {
       q: "¿Hay descuentos o precios especiales?",

@@ -162,7 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     html += `
       <div style="font-size:0.74rem;opacity:0.78;margin-top:8px;padding-top:6px;border-top:1px dashed rgba(0,0,0,0.12)">
-        ℹ️ Cobro <strong>por noche</strong> (check-in 12:00 hrs a check-out 12:00 hrs del día siguiente), no por día.
+        ℹ️ Cobro <strong>por noche</strong> (check-in 12:30 hrs a check-out 12:00 hrs del día siguiente), no por día. Adultos y niños cuentan dentro de las 8 personas.
       </div>
       <div class="price-summary-total">
         <span>💰 TOTAL (${result.nights} ${nightLabel} · ${persons} personas)</span>
