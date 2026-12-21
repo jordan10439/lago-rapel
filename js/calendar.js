@@ -48,7 +48,9 @@ class Calendar {
     const totalDays = lastDay.getDate();
 
     const rev=++this.revision;
-    wrap.inert=true;
+    const monthKey=this.toDateStr(firstDay).slice(0,7);
+    this.loading=true;
+    wrap.inert=this.shownMonth!==monthKey;
     if(!wrap.children.length)wrap.textContent='Consultando disponibilidad…';
     wrap.setAttribute('aria-busy','true');
     try{
@@ -59,6 +61,8 @@ class Calendar {
       this.disabled=new Set(data.disabled);
     }catch{
       if(rev===this.revision){
+        this.loading=false;
+        this.queued=null;
         wrap.inert=false;
         wrap.innerHTML='<button type="button">No se pudo consultar disponibilidad. Reintentar</button>';
         wrap.firstChild.onclick=()=>this.renderMonth();
@@ -66,6 +70,8 @@ class Calendar {
       return;
     }
     wrap.inert=false;
+    this.loading=false;
+    this.shownMonth=monthKey;
     wrap.removeAttribute('aria-busy');
     let html = `
       <div class="calendar-nav">
@@ -101,6 +107,13 @@ class Calendar {
       el.addEventListener("click", () => this.handleDayClick(el));
       el.addEventListener("mouseover", () => this.handleDayHover(el));
     });
+    const queued=this.queued;
+    this.queued=null;
+    if(queued && queued.startsWith(monthKey)){
+      const day=wrap.querySelector('[data-date="'+queued+'"]');
+      if(this.disabled.has(queued))showToast("Sin disponibilidad para esas fechas","error");
+      else if(day)this.handleDayClick(day);
+    }
   }
 
   getDayClasses(date) {
@@ -132,12 +145,14 @@ class Calendar {
   }
 
   handleDayClick(el) {
+    if(this.loading){this.queued=el.dataset.date;return}
     const dateStr = el.dataset.date;
     const date = new Date(dateStr + "T12:00:00");
 
     if (el.classList.contains("past") || el.classList.contains("occupied") || el.classList.contains("blocked-day")) return;
 
     if (!this.selecting) {
+      this.options.onStart?.();
       // Primera selección: check-in
       this.checkIn  = date;
       this.checkOut = null;
@@ -189,6 +204,7 @@ class Calendar {
   }
 
   reset() {
+    this.queued=null;
     this.checkIn  = null;
     this.checkOut = null;
     this.selecting = false;

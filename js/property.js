@@ -99,6 +99,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ── Calendar ─────────────────────────────────────────────
   const cal = new Calendar("calendarContainer", houseId, {
+    onStart: () => {
+      if(priceSummary)priceSummary.style.display="none";
+      if(pricePlaceholder)pricePlaceholder.style.display="block";
+    },
     onSelect: (checkIn, checkOut) => {
       updatePriceSummary(checkIn, checkOut);
     }
