@@ -94,9 +94,40 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     if (target) {
       e.preventDefault();
       const navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--nav-h") || "72");
-      window.scrollTo({ top: target.offsetTop - navH, behavior: "smooth" });
+      window.scrollTo({ top: target.offsetTop - navH, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
       // Cierra menu mobile
       document.querySelector(".nav-links")?.classList.remove("open");
     }
   });
 });
+
+(function enhanceActions(){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(({target,isIntersecting,intersectionRatio})=>{
+      if(!isIntersecting || intersectionRatio<.6)return;
+      observer.unobserve(target);
+      if(reduced.matches)return;
+      target.classList.add('action-glint');
+      setTimeout(()=>target.classList.remove('action-glint'),1650);
+    });
+  },{threshold:.6});
+  document.querySelectorAll('.hero .btn-primary, .house-card-body .btn, .contact-house-btn, #submitBtn').forEach(el=>observer.observe(el));
+  document.addEventListener('pointerdown',event=>{
+    if(reduced.matches||!event.isPrimary||event.button!==0)return;
+    const el=event.target.closest('.btn,.nav-link,.nav-toggle,.hero-scroll,.contact-house-btn,.faq-question,.gallery-thumb,.cal-nav-btn,.cal-day[data-date]');
+    if(!el||el.matches(':disabled,.past,.blocked-day,.occupied'))return;
+    const rect=el.getBoundingClientRect();
+    const layer=document.createElement('span');
+    layer.className='tap-feedback';
+    layer.setAttribute('aria-hidden','true');
+    Object.assign(layer.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',borderRadius:getComputedStyle(el).borderRadius});
+    layer.style.setProperty('--x',(event.clientX-rect.left)+'px');
+    layer.style.setProperty('--y',(event.clientY-rect.top)+'px');
+    layer.style.setProperty('--diameter',2*Math.hypot(rect.width,rect.height)+'px');
+    document.body.append(layer);
+    const clear=()=>layer.remove();
+    layer.addEventListener('animationend',clear,{once:true});
+    setTimeout(clear,520);
+  },{passive:true});
+})();
