@@ -86,6 +86,21 @@
 
       <!-- ══ DASHBOARD ══ -->
       <div id="panelDashboard" class="admin-panel active">
+        <style>
+        #units{color:white;line-height:1.55;overflow-wrap:anywhere}
+        #units button,#units input,.chooseUnit{padding:7px 10px;background:#e4f4eb;color:#154333;border-radius:7px;border:0;margin:4px 3px;cursor:pointer}
+        #units table{width:100%;text-align:left;font-size:.86rem}
+        #units td{padding:4px;border-bottom:1px solid #ffffff22}
+        #units td.free{color:#91e9bb}
+        </style>
+        <section id="units" class="admin-card">
+          <div class="admin-card-title">Distribución de cabañas · Santa Eliana 353</div>
+          <div id="migration"></div>
+          <input type="month" id="period" aria-label="Mes de ocupación">
+          <button id="refresh">Actualizar</button><button id="optimize">Optimizar distribución</button>
+          <div id="assignments"></div>
+          <details><summary style="cursor:pointer">Calendario privado por noche</summary><div id="nights"></div></details>
+        </section>
         <div class="admin-page-title">📊 Dashboard</div>
         <div class="admin-page-subtitle">Resumen general de las 3 propiedades</div>
 
@@ -496,12 +511,7 @@
         </div>
 
         <div class="admin-card">
-          <div class="admin-card-title">🔑 Credenciales Admin</div>
-          <p style="font-size:0.88rem;color:rgba(255,255,255,0.6)">
-            Usuario: <code style="color:var(--lake-light)">admin</code><br>
-            Contraseña: <code style="color:var(--lake-light)">rapel2025</code><br><br>
-            Para cambiar la contraseña, edita <code>js/config.js</code> → <code>CONFIG.admin</code>
-          </p>
+          <div class="admin-card-title">Acceso privado</div><p>La contraseña se administra desde Railway.</p>
         </div>
 
         <div class="admin-card">
@@ -516,9 +526,7 @@
         <div class="admin-card">
           <div class="admin-card-title">⚠️ Notas Técnicas</div>
           <ul style="color:rgba(255,255,255,0.6);font-size:0.85rem;padding-left:16px;list-style:disc;line-height:2">
-            <li>Los datos se almacenan en <strong>localStorage del navegador</strong></li>
-            <li>Los datos se pierden si limpias el caché del navegador</li>
-            <li>El sitio no tiene backend ni base de datos propia</li>
+            <li>Las solicitudes, reservas y bloqueos se guardan en el servidor. El editor de imágenes sigue siendo local.</li>
             <li>Las reservas son <strong>solicitudes</strong>, no pagos reales</li>
           </ul>
         </div>

@@ -19,7 +19,10 @@ class Calendar {
     this.checkOut = null;
     this.selecting = false; // true = esperando check-out
 
+    this.revision=0;
     this.render();
+    setInterval(()=>{if(!document.hidden)this.renderMonth()},30000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.renderMonth()});
   }
 
   render() {
@@ -34,7 +37,7 @@ class Calendar {
     this.renderMonth();
   }
 
-  renderMonth() {
+  async renderMonth() {
     const wrap = document.getElementById(`${this.container.id}_wrap`);
     const DAYS = ["Do","Lu","Ma","Mi","Ju","Vi","Sá"];
     const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
@@ -44,6 +47,26 @@ class Calendar {
     const startDow = firstDay.getDay(); // 0=Sunday
     const totalDays = lastDay.getDate();
 
+    const rev=++this.revision;
+    wrap.inert=true;
+    if(!wrap.children.length)wrap.textContent='Consultando disponibilidad…';
+    wrap.setAttribute('aria-busy','true');
+    try{
+      const month=this.toDateStr(firstDay).slice(0,7);
+      const arrival=this.selecting?this.toDateStr(this.checkIn):null;
+      const data=await bookingAPI({op:'calendar',houseId:this.houseId,month,arrival});
+      if(rev!==this.revision)return;
+      this.disabled=new Set(data.disabled);
+    }catch{
+      if(rev===this.revision){
+        wrap.inert=false;
+        wrap.innerHTML='<button type="button">No se pudo consultar disponibilidad. Reintentar</button>';
+        wrap.firstChild.onclick=()=>this.renderMonth();
+      }
+      return;
+    }
+    wrap.inert=false;
+    wrap.removeAttribute('aria-busy');
     let html = `
       <div class="calendar-nav">
         <button class="cal-nav-btn" id="calPrev">‹</button>
@@ -92,10 +115,7 @@ class Calendar {
     classes.push("low-season-day");
 
     // Ocupado / Bloqueado
-    const occ = StorageManager.isDateOccupied(this.houseId, this.toDateStr(date));
-    if (occ) {
-      classes.push(occ.type === "blocked" ? "blocked-day" : "occupied");
-    }
+    if(this.disabled.has(this.toDateStr(date)))classes.push('blocked-day');
 
     // Selección
     if (this.checkIn && this.toDateStr(date) === this.toDateStr(this.checkIn)) {
@@ -129,11 +149,6 @@ class Calendar {
         this.checkIn  = date;
         this.checkOut = null;
       } else {
-        // Verificar que no haya días ocupados en el rango
-        if (this.hasOccupiedInRange(this.checkIn, date)) {
-          showToast("No puedes seleccionar un rango con fechas ocupadas", "error");
-          return;
-        }
         this.checkOut  = date;
         this.selecting = false;
         if (this.options.onSelect) {
@@ -149,7 +164,7 @@ class Calendar {
     if (!this.selecting || !this.checkIn) return;
     const dateStr = el.dataset.date;
     const hoverDate = new Date(dateStr + "T12:00:00");
-    if (hoverDate <= this.checkIn) return;
+    if (this.disabled.has(dateStr) || hoverDate <= this.checkIn) return;
 
     // Highlight rango provisional
     const wrap = document.getElementById(`${this.container.id}_wrap`);
@@ -159,16 +174,6 @@ class Calendar {
       if (d > this.checkIn && d < hoverDate) dayEl.classList.add("in-range");
       if (this.toDateStr(d) === this.toDateStr(hoverDate)) dayEl.classList.add("selected-end");
     });
-  }
-
-  hasOccupiedInRange(start, end) {
-    const d = new Date(start);
-    d.setDate(d.getDate() + 1);
-    while (d < end) {
-      if (StorageManager.isDateOccupied(this.houseId, this.toDateStr(d))) return true;
-      d.setDate(d.getDate() + 1);
-    }
-    return false;
   }
 
   prevMonth() {

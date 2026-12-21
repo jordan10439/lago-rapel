@@ -3,13 +3,12 @@
   "version": "1.0.0",
   "description": "Casas en arriendo Santa Eliana 294 y 353, Llallauquén, Lago Rapel",
   "scripts": {
-    "start": "npx serve . -l $PORT",
-    "dev": "npx serve . -l 3456"
+    "start": "node server.js",
+    "test": "node test.js",
+    "dev": "node server.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": "24.x"
   },
-  "dependencies": {
-    "serve": "^14.2.4"
-  }
+  "dependencies": {}
 }

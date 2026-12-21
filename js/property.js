@@ -182,7 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ── Booking Form ─────────────────────────────────────────
   const bookingForm = document.getElementById("bookingForm");
   if (bookingForm) {
-    bookingForm.addEventListener("submit", e => {
+    bookingForm.addEventListener("submit", async e => {
       e.preventDefault();
 
       const checkIn  = cal?.checkIn;
@@ -223,15 +223,28 @@ document.addEventListener("DOMContentLoaded", () => {
         adults, children, persons,
         totalPrice:   result?.total || 0
       };
-      StorageManager.addRequest(request);
+      if(bookingForm.dataset.sending)return;
+      bookingForm.dataset.sending='1';
+      const popup=window.open('about:blank','_blank');
+      if(popup)popup.opener=null;
+      try{
+        const saved=await bookingAPI({...request,op:'request'});
+        result.total=saved.total;
+      }catch(err){
+        popup?.close();
+        showToast(err.message.replace(/[<>]/g,""),'error');
+        cal.reset();
+        return;
+      }finally{delete bookingForm.dataset.sending}
 
       // Construir mensaje WhatsApp
       const adultsLabel   = `${adults} adulto${adults !== 1 ? "s" : ""}`;
       const childrenLabel = children > 0 ? `, ${children} niño${children !== 1 ? "s" : ""}` : "";
       const nightLabel    = nights === 1 ? "noche" : "noches";
       const msg = encodeURIComponent(
+        (houseId===1 ?
         `Hola, quiero solicitar una reserva en ${CONFIG.brand.name}.\n` +
-        `Propiedad: ${house.displayName} (${house.address})\n` +
+        `Propiedad: ${house.displayName} (${house.address})\n`  : "Solicitud de reserva – Cabañas Santa Eliana 353\n") +
         `Nombre: ${firstName} ${lastName}\n` +
         `Cantidad de personas: ${persons} (${adultsLabel}${childrenLabel})\n` +
         `Fecha de ingreso: ${formatDateCL(checkIn)}\n` +
@@ -250,9 +263,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (pricePlaceholder) pricePlaceholder.style.display = "block";
       if (totalEl) totalEl.textContent = "0";
 
-      setTimeout(() => {
-        window.open(`https://wa.me/${CONFIG.contact.whatsapp}?text=${msg}`, "_blank");
-      }, 700);
+      const url=`https://wa.me/${CONFIG.contact.whatsapp}?text=${msg}`;
+      if(popup&&!popup.closed)popup.location.replace(url);
+      else location.assign(url);
     });
   }
 

@@ -107,7 +107,6 @@ const CONFIG = {
   },
 
   // ── Admin ─────────────────────────────────────────────────
-  admin: { user: "admin", pass: "rapel2025" },
 
   // ── Contacto ─────────────────────────────────────────────
   contact: {
@@ -275,3 +274,5 @@ function calculatePrice(checkIn, checkOut, persons, houseId) {
     total
   };
 }
+
+if(typeof module!=="undefined") module.exports={calculatePrice};

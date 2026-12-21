@@ -14,40 +14,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const loginSection = document.getElementById("loginSection");
   const adminApp     = document.getElementById("adminApp");
 
-  function checkAuth() {
-    if (StorageManager.isAdminLoggedIn()) {
-      showApp();
-    } else {
-      loginSection.style.display = "flex";
-      adminApp.style.display = "none";
-    }
+  const el=id=>document.getElementById(id);
+  let state;
+  StorageManager.getAllRequests=()=>state.rows.filter(r=>r.status!=='block');
+  StorageManager.getBlockedDates=id=>state.rows.filter(r=>r.status==='block'&&r.houseId===id).map(r=>({...r,start:r.checkIn,end:r.checkOut}));
+  async function checkAuth(){
+    try{state=await bookingAPI({op:'read'});showApp();draw()}
+    catch(e){if(state)alert(e.message)}
   }
-
-  const loginForm = document.getElementById("loginForm");
-  if (loginForm) {
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const user  = document.getElementById("loginUser").value;
-      const pass  = document.getElementById("loginPass").value;
-      const errEl = document.getElementById("loginError");
-
-      if (user === CONFIG.admin.user && pass === CONFIG.admin.pass) {
-        StorageManager.setAdminSession();
-        errEl.classList.remove("show");
-        showApp();
-      } else {
-        errEl.textContent = "Usuario o contraseña incorrectos";
-        errEl.classList.add("show");
-      }
-    });
-  }
-
-  document.getElementById("logoutBtn")?.addEventListener("click", () => {
-    StorageManager.clearAdminSession();
-    loginSection.style.display = "flex";
-    adminApp.style.display = "none";
-  });
-
+  el('loginForm').onsubmit=async e=>{
+    e.preventDefault();
+    try{
+      await bookingAPI({op:'login',user:el('loginUser').value,pass:el('loginPass').value});
+      el('loginPass').value='';
+      await checkAuth();
+    }catch{el('loginError').textContent='Revisa el usuario y la contraseña o vuelve a intentarlo.';el('loginError').classList.add('show')}
+  };
+  el('logoutBtn').onclick=async()=>{await bookingAPI({op:'logout'});location.reload()};
   function showApp() {
     loginSection.style.display = "none";
     adminApp.style.display = "grid";
@@ -157,7 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const blockForm = document.getElementById("blockForm");
     if (blockForm) {
-      blockForm.addEventListener("submit", (e) => {
+      blockForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const houseId = parseInt(document.getElementById("blockHouse").value);
         const start   = document.getElementById("blockStart").value;
@@ -169,10 +152,7 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
-        StorageManager.addBlockedRange(houseId, { start, end, reason });
-        renderBlockedList(houseId);
-        blockForm.reset();
-        showAdminToast(`Fechas bloqueadas en ${HOUSE_NAMES[houseId]}`, "success");
+        if(await change({op:'block',houseId,checkIn:start,checkOut:end,reason}))blockForm.reset();
       });
     }
   }
@@ -198,12 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
     `).join("");
   }
 
-  window.deleteBlock = function(houseId, id) {
-    StorageManager.deleteBlockedRange(houseId, id);
-    renderBlockedList(houseId);
-    showAdminToast("Bloqueo eliminado", "success");
-  };
-
+  window.deleteBlock=(_,id)=>remove(id);
   // ── Admin Toast ────────────────────────────────────────
   function showAdminToast(msg, type = "info") {
     const icons = { success: "✅", error: "❌", info: "ℹ️", warning: "⚠️" };
@@ -410,7 +385,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:20px;margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
             <div>
-              <div style="font-weight:700;font-size:1rem;color:#fff;">🏡 ${HOUSE_NAMES[req.houseId] || req.houseName}</div>
+              <div style="font-weight:700;font-size:1rem;color:#fff;">🏡 ${req.status==='pending'&&req.houseId!==1?'Cabañas Santa Eliana 353 · '+(req.suggestion?'Sugerencia: '+HOUSE_NAMES[req.suggestion]:'Sin disponibilidad'):HOUSE_NAMES[req.houseId]}</div>
               <div style="font-size:0.78rem;color:rgba(255,255,255,0.45);margin-top:2px;">Solicitud recibida: ${dtStr}</div>
             </div>
             <span style="background:${st.bg};color:${st.color};border-radius:999px;padding:4px 12px;font-size:0.78rem;font-weight:700;white-space:nowrap;">${st.label}</span>
@@ -423,42 +398,97 @@ document.addEventListener("DOMContentLoaded", () => {
             <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">NOCHES</span><strong style="color:#fff;">${nights}</strong></div>
             <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">TOTAL ESTIMADO</span><strong style="color:#a3e635;font-size:1rem;">$${total}</strong></div>
           </div>
+          ${req.status==='pending'&&req.houseId!==1?'<select class="chooseUnit" id="pick'+req.id+'"><option value="0">Asignación sugerida</option><option value="2">Cabaña 1</option><option value="3">Cabaña 2</option></select>':''}
           ${actionBtns}
         </div>`;
     }).join("");
   }
 
-  window.acceptSolicitud = function(requestId) {
-    if (!confirm("¿Aceptar esta solicitud? Las fechas quedarán bloqueadas en el calendario.")) return;
-    StorageManager.acceptRequest(requestId);
-    renderSolicitudes();
-    updateSolicitudesBadge();
-    HOUSE_IDS.forEach(id => {
-      renderReservationTable(id);
-      renderBlockedList(id);
-    });
-    loadDashboard();
-    showAdminToast("✅ Solicitud aceptada. Fechas bloqueadas.", "success");
-  };
-
-  window.rejectSolicitud = function(requestId) {
-    if (!confirm("¿Rechazar esta solicitud? Las fechas seguirán disponibles.")) return;
-    StorageManager.rejectRequest(requestId);
-    renderSolicitudes();
-    updateSolicitudesBadge();
-    loadDashboard();
-    showAdminToast("❌ Solicitud rechazada.", "error");
-  };
-
-  window.deleteSolicitud = function(requestId) {
-    StorageManager.deleteRequest(requestId);
-    renderSolicitudes();
-    updateSolicitudesBadge();
-    HOUSE_IDS.forEach(id => renderReservationTable(id));
-    loadDashboard();
-    showAdminToast("Solicitud eliminada del historial.", "info");
-  };
-
-  // ── Init ───────────────────────────────────────────────
+  async function refresh(){
+    const fresh=await bookingAPI({op:'read'});
+    if(fresh.version<state.version)return;
+    state=fresh;
+    renderSolicitudes();updateSolicitudesBadge();loadDashboard();
+    HOUSE_IDS.forEach(id=>{renderReservationTable(id);renderBlockedList(id)});
+    draw();
+  }
+  async function change(payload,preview=false){
+    const data={...payload,version:state.version};
+    try{
+      if(preview){
+        const {changes}=await bookingAPI(data);
+        if(!changes.length)return alert('La distribución actual ya es óptima.');
+        const lines=changes.map(c=>c.name+' · '+c.start+' → '+c.end+' · '+HOUSE_NAMES[c.to]);
+        if(!confirm(lines.join('\n')+'\n\n¿Aplicar esta distribución?'))return;
+        data.apply=true;
+      }
+      await bookingAPI(data);
+      await refresh();showAdminToast('Cambios guardados','success');return true;
+    }catch(e){alert(e.message);await refresh().catch(()=>location.reload())}
+  }
+  function remove(id){
+    if(confirm('¿Eliminar este registro y liberar sus fechas si corresponde?'))return change({op:'delete',id})
+  }
+  window.acceptSolicitud=id=>change({op:'accept',id,unit:Number(el('pick'+id)?.value)||0},true);
+  window.rejectSolicitud=id=>confirm('¿Rechazar la solicitud?')&&change({op:'reject',id});
+  window.deleteSolicitud=remove;
+  el('refresh').onclick=()=>refresh().catch(()=>location.reload());
+  el('optimize').onclick=()=>change({op:'optimize'},true);
+  el('period').value=toISODate(new Date()).slice(0,7);
+  el('period').onchange=draw;
+  function button(parent,label,action){
+    const b=document.createElement('button');b.textContent=label;b.onclick=action;parent.append(b);
+  }
+  function draw(){
+    const migration=el('migration');
+    const requests=StorageManager.get('requests',[]);
+    const blocks=HOUSE_IDS.flatMap(houseId=>StorageManager.get('blocked_'+houseId,[]).map(b=>({...b,houseId,checkIn:b.start,checkOut:b.end})));
+    const history=HOUSE_IDS.flatMap(houseId=>StorageManager.get('reservations_'+houseId,[]).map(a=>({...a,houseId})));
+    migration.textContent=state.ready?'':'Antes de confirmar reservas, importa los datos de cada navegador anterior y revisa las fechas. ';
+    if(requests.length||blocks.length||history.length){
+      button(migration,'Importar datos locales ('+requests.length+' solicitudes, '+blocks.length+' bloqueos)',()=>confirm('Se conservarán los originales. Los bloqueos asociados a una reserva se cuentan una sola vez. ¿Importar?')&&change({op:'import',requests,blocks,history}));
+    }
+    if(history.length)migration.append(' Hay '+history.length+' registros históricos locales sin bloqueo. Verifica los vigentes antes de habilitar confirmaciones.');
+    if(state.archive?.length){
+      const details=document.createElement('details'),summary=document.createElement('summary');
+      summary.textContent='Historial anterior sin bloqueo ('+state.archive.length+')';
+      details.append(summary);
+      for(const h of state.archive){
+        const line=document.createElement('p');
+        line.textContent=HOUSE_NAMES[h.houseId]+' · '+(h.guestName||h.name||'Sin nombre')+' · '+(h.checkIn||h.start||'')+' → '+(h.checkOut||h.end||'');
+        details.append(line);
+      }
+      migration.append(details);
+    }
+    if(!state.ready)button(migration,'Habilitar confirmaciones',()=>confirm('¿Revisaste las reservas y bloqueos de todos los dispositivos anteriores?')&&change({op:'ready'}));
+    const month=el('period').value;if(!month)return;
+    const list=state.rows.filter(r=>r.houseId!==1&&['accepted','block'].includes(r.status)&&r.checkIn.slice(0,7)<=month&&r.checkOut>month+'-01').sort((a,b)=>a.checkIn.localeCompare(b.checkIn));
+    const box=el('assignments');box.replaceChildren();
+    for(const id of [2,3]){
+      const h=document.createElement('h4');h.textContent='Cabaña física '+(id-1);box.append(h);
+      const items=list.filter(r=>r.houseId===id);
+      if(!items.length)box.append('Todo el mes disponible');
+      for(const r of items){
+        const line=document.createElement('div');box.append(line);
+        line.textContent=r.checkIn+' → '+r.checkOut+' · '+(r.guestName||'Bloqueo · '+r.reason);
+        if(r.status==='block')continue;
+        if(!r.locked&&!r.immutable)button(line,'Mover a Cabaña '+(4-id),()=>change({op:'move',id:r.id,unit:5-id},true));
+        button(line,r.locked?'🔒 Desbloquear':'Fijar asignación',()=>change({op:'lock',id:r.id}));
+      }
+    }
+    const table=document.createElement('table');
+    table.innerHTML='<thead><tr><th>Noche</th><th>Cabaña 1</th><th>Cabaña 2</th></tr></thead>';
+    const days=new Date(...month.split('-').map(Number),0).getDate();
+    for(let i=1;i<=days;i++){
+      const date=month+'-'+String(i).padStart(2,'0');
+      const row=table.insertRow(-1);row.insertCell().textContent=i;
+      for(const id of [2,3]){
+        const item=list.find(r=>r.houseId===id&&r.checkIn<=date&&date<r.checkOut);
+        const cell=row.insertCell();cell.textContent=item?(item.guestName||item.reason):'Libre';
+        if(!item)cell.className='free';
+      }
+    }
+    el('nights').replaceChildren(table);
+  }
   checkAuth();
 });
