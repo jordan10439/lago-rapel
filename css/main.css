@@ -538,13 +538,16 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
 .price-value.high { color: var(--high-season); }
 .price-value.low  { color: var(--low-season); }
 
-/* Casa 1 vs Casa 2 diferenciadores */
+/* Casa 1 vs Cabañas diferenciadores */
 #house-card-1 .house-card-title { color: var(--lake-deep); }
-#house-card-2 .house-card-title { color: var(--forest); }
+#house-card-2 .house-card-title,
+#house-card-3 .house-card-title { color: var(--forest); }
 #house-card-1 .btn-primary-outline { color: var(--lake-mid); border-color: var(--lake-mid); }
 #house-card-1 .btn-primary-outline:hover { background: var(--lake-mid); }
-#house-card-2 .btn-primary-outline { color: var(--forest); border-color: var(--forest); }
-#house-card-2 .btn-primary-outline:hover { background: var(--forest); }
+#house-card-2 .btn-primary-outline,
+#house-card-3 .btn-primary-outline { color: var(--forest); border-color: var(--forest); }
+#house-card-2 .btn-primary-outline:hover,
+#house-card-3 .btn-primary-outline:hover { background: var(--forest); }
 
 /* ══════════════════════════════════════════════════════════
    SEASONS SECTION
@@ -978,17 +981,29 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
 .price-summary-row {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
   padding: 4px 0;
+}
+.price-summary-row span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .price-summary-total {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
   font-size: 1.05rem;
   font-weight: 700;
   padding-top: 10px;
   margin-top: 8px;
   border-top: 2px solid var(--lake-mid);
   color: var(--lake-deep);
+}
+.price-summary-total span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .price-placeholder {
   text-align: center;

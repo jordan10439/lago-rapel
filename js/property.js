@@ -1,5 +1,5 @@
 // ============================================================
-// PROPERTY.JS – Lógica compartida de casa1.html y casa2.html
+// PROPERTY.JS – Lógica compartida de casa1.html, cabana1.html y cabana2.html
 // ============================================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -25,10 +25,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const heroImg = document.getElementById("heroImg");
   if (heroImg) {
     heroImg.src = customImg || house.img;
-    heroImg.alt = `Casa ${house.name}`;
+    heroImg.alt = `${house.displayName} – ${CONFIG.brand.name}`;
   }
   const titleEl = document.getElementById("propertyTitle");
-  if (titleEl) titleEl.textContent = house.name;
+  if (titleEl) titleEl.textContent = house.displayName;
   const addrEl = document.getElementById("propertyAddress");
   if (addrEl) addrEl.textContent = customAddr || house.address;
 
@@ -39,6 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ── Amenidades ───────────────────────────────────────────
   const amenGrid = document.getElementById("amenitiesGrid");
   if (amenGrid) {
+    amenGrid.innerHTML = "";
     house.amenities.forEach(am => {
       const div = document.createElement("div");
       div.className = "amenity-item";
@@ -75,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
     galleryEl.innerHTML = allPhotos.map(img => `
       <img src="${img.data}" class="gallery-thumb"
            data-full="${img.data}"
-           alt="Foto ${house.name}" loading="lazy">
+           alt="Foto ${house.displayName}" loading="lazy">
     `).join("");
     galleryEl.querySelectorAll(".gallery-thumb").forEach(thumb => {
       thumb.addEventListener("click", () => openLightbox(thumb.dataset.full));
@@ -99,15 +100,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // ── Calendar ─────────────────────────────────────────────
   const cal = new Calendar("calendarContainer", houseId, {
     onSelect: (checkIn, checkOut) => {
-      // Validar mínimo 2 noches en temporada alta
-      const nights = Math.round((checkOut - checkIn) / (1000 * 60 * 60 * 24));
-      // Verificar si alguna noche cae en T.Alta
-      const firstNightHigh = isHighSeason(checkIn);
-      if (firstNightHigh && nights < 2) {
-        showToast("En temporada alta, la estadía mínima es de 2 noches. No se realizan reservas por solo 1 noche.", "error");
-        cal.reset();
-        return;
-      }
       updatePriceSummary(checkIn, checkOut);
     }
   });
@@ -117,8 +109,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const childInput = document.getElementById("childCount");
   const totalEl    = document.getElementById("totalPersons");
 
-  function getAdults()   { return Math.max(0, parseInt(adultInput?.value) || 0); }
-  function getChildren() { return Math.max(0, parseInt(childInput?.value) || 0); }
+  function getAdults()       { return Math.max(0, parseInt(adultInput?.value) || 0); }
+  function getChildren()     { return Math.max(0, parseInt(childInput?.value) || 0); }
   function getTotalPersons() { return getAdults() + getChildren(); }
 
   function onPersonsChange() {
@@ -147,57 +139,35 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!priceSummary) return;
     priceSummary.style.display = "block";
 
-    let highNights = 0, lowNights = 0;
-    result.breakdown.forEach(n => n.high ? highNights++ : lowNights++);
-    const extraP = result.extraPersons;
+    const nightLabel = result.nights === 1 ? "noche" : "noches";
+    const extraP     = result.extraPersons;
 
-    let html = "";
-
-    // Low season rows
-    if (lowNights > 0) {
-      const baseTotal  = CONFIG.pricing.lowSeason.base * lowNights;
-      const extraTotal = extraP * CONFIG.pricing.lowSeason.extraPerson * lowNights;
-      html += `<div class="price-summary-row">
-        <span>🟢 Valor base (hasta 8 personas)</span>
-        <span>${formatCLP(CONFIG.pricing.lowSeason.base)} &times; ${lowNights} noche(s)</span>
+    let html = `
+      <div class="price-summary-row">
+        <span>Valor base (hasta ${result.maxIncluded} personas)</span>
+        <span>${formatCLP(result.basePerNight)} &times; ${result.nights} ${nightLabel}</span>
       </div>
-      <div class="price-summary-row ps-sub">
-        <span></span>
-        <span>${formatCLP(baseTotal)}</span>
+      <div class="price-summary-row ps-sub" style="font-weight:600;padding-top:0">
+        <span style="font-size:0.78rem;opacity:0.75">Subtotal base</span>
+        <span>${formatCLP(result.baseTotal)}</span>
       </div>`;
-      if (extraP > 0) {
-        html += `<div class="price-summary-row ps-extra">
-          <span>&nbsp;+ ${extraP} persona(s) adicional(es) &times; ${formatCLP(CONFIG.pricing.lowSeason.extraPerson)} &times; ${lowNights} noche(s)</span>
-          <span>${formatCLP(extraTotal)}</span>
-        </div>`;
-      }
+
+    if (extraP > 0) {
+      const pLabel = extraP === 1 ? "persona" : "personas";
+      html += `<div class="price-summary-row ps-extra" style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,0,0,0.12)">
+        <span>Personas adicionales: ${extraP} ${pLabel} &times; ${formatCLP(result.extraPerPerson)} c/u &times; ${result.nights} ${nightLabel}</span>
+        <span>${formatCLP(result.extraTotal)}</span>
+      </div>`;
     }
 
-    // High season rows
-    if (highNights > 0) {
-      if (lowNights > 0) html += `<div class="price-summary-sep"></div>`;
-      const baseTotal  = CONFIG.pricing.highSeason.base * highNights;
-      const extraTotal = extraP * CONFIG.pricing.highSeason.extraPerson * highNights;
-      html += `<div class="price-summary-row">
-        <span>🔴 Valor base (hasta 8 personas)</span>
-        <span>${formatCLP(CONFIG.pricing.highSeason.base)} &times; ${highNights} noche(s)</span>
+    html += `
+      <div style="font-size:0.74rem;opacity:0.78;margin-top:8px;padding-top:6px;border-top:1px dashed rgba(0,0,0,0.12)">
+        ℹ️ Cobro <strong>por noche</strong> (check-in 12:00 hrs a check-out 12:00 hrs del día siguiente), no por día.
       </div>
-      <div class="price-summary-row ps-sub">
-        <span></span>
-        <span>${formatCLP(baseTotal)}</span>
+      <div class="price-summary-total">
+        <span>💰 TOTAL (${result.nights} ${nightLabel} · ${persons} personas)</span>
+        <span>${formatCLP(result.total)}</span>
       </div>`;
-      if (extraP > 0) {
-        html += `<div class="price-summary-row ps-extra">
-          <span>&nbsp;+ ${extraP} persona(s) adicional(es) &times; ${formatCLP(CONFIG.pricing.highSeason.extraPerson)} &times; ${highNights} noche(s)</span>
-          <span>${formatCLP(extraTotal)}</span>
-        </div>`;
-      }
-    }
-
-    html += `<div class="price-summary-total">
-      <span>💰 TOTAL (${result.nights} noches · ${persons} personas)</span>
-      <span>${formatCLP(result.total)}</span>
-    </div>`;
 
     priceSummary.innerHTML = html;
 
@@ -238,18 +208,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const result = calculatePrice(checkIn, checkOut, persons, houseId);
-
-      // Validar mínimo 2 noches en temporada alta (doble check antes de enviar)
-      const nights = Math.round((checkOut - checkIn) / (1000 * 60 * 60 * 24));
-      if (isHighSeason(checkIn) && nights < 2) {
-        showToast("En temporada alta, la estadía mínima es de 2 noches.", "error");
-        return;
-      }
+      const nights = result?.nights || Math.round((checkOut - checkIn) / (1000 * 60 * 60 * 24));
 
       // Guardar como SOLICITUD (no bloquea fechas hasta que admin acepte)
       const request = {
         houseId,
-        houseName:    house.name,
+        houseName:    house.displayName,
         houseAddress: house.address,
         guestName:    `${firstName} ${lastName}`,
         firstName, lastName,
@@ -264,13 +228,15 @@ document.addEventListener("DOMContentLoaded", () => {
       // Construir mensaje WhatsApp
       const adultsLabel   = `${adults} adulto${adults !== 1 ? "s" : ""}`;
       const childrenLabel = children > 0 ? `, ${children} niño${children !== 1 ? "s" : ""}` : "";
+      const nightLabel    = nights === 1 ? "noche" : "noches";
       const msg = encodeURIComponent(
-        `Hola, quiero solicitar una reserva.\n` +
-        `Casa: ${house.address}\n` +
+        `Hola, quiero solicitar una reserva en ${CONFIG.brand.name}.\n` +
+        `Propiedad: ${house.displayName} (${house.address})\n` +
         `Nombre: ${firstName} ${lastName}\n` +
         `Cantidad de personas: ${persons} (${adultsLabel}${childrenLabel})\n` +
         `Fecha de ingreso: ${formatDateCL(checkIn)}\n` +
         `Fecha de salida: ${formatDateCL(checkOut)}\n` +
+        `Estadía: ${nights} ${nightLabel}\n` +
         `Total estimado: ${formatCLP(result?.total || 0)}\n\n` +
         `Entiendo que la reserva se confirma una vez enviado y validado el comprobante de pago del abono de $100.000.`
       );

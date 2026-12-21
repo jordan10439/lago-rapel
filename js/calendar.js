@@ -25,8 +25,7 @@ class Calendar {
   render() {
     this.container.innerHTML = `
       <div class="calendar-legend">
-        <div class="legend-item"><div class="legend-dot high"></div> Temporada Alta</div>
-        <div class="legend-item"><div class="legend-dot low"></div> Temporada Baja</div>
+        <div class="legend-item"><div class="legend-dot low"></div> Disponible</div>
         <div class="legend-item"><div class="legend-dot blocked"></div> No disponible</div>
         <div class="legend-item"><div class="legend-dot selected"></div> Seleccionado</div>
       </div>
@@ -89,12 +88,8 @@ class Calendar {
     // Hoy
     if (this.toDateStr(date) === this.toDateStr(this.today)) classes.push("today");
 
-    // Temporada
-    if (isHighSeason(date)) {
-      classes.push("high-season-day");
-    } else {
-      classes.push("low-season-day");
-    }
+    // Disponible (precio único todo el año)
+    classes.push("low-season-day");
 
     // Ocupado / Bloqueado
     const occ = StorageManager.isDateOccupied(this.houseId, this.toDateStr(date));
