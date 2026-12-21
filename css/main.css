@@ -1752,3 +1752,30 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
   font-weight: 700;
 }
 
+
+/* Interacciones públicas */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.admin-page) :is(.btn, .nav-link, .hero-scroll, .contact-house-btn, .cal-nav-btn, .gallery-thumb, .faq-question, .cal-day[data-date]):not(:disabled, .past, .blocked-day, .occupied) {
+    transition: scale 145ms ease-out, translate 180ms ease-out, transform 220ms ease, background-color 180ms ease, color 180ms ease, box-shadow 200ms ease, border-color 180ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    body:not(.admin-page) :is(.btn, .hero-scroll, .contact-house-btn, .cal-nav-btn):not(:disabled):hover { scale: 1.035; }
+    .nav-link:hover { translate: 0 -2px; }
+    .faq-question-text { transition: translate 180ms ease-out; }
+    .faq-question:hover .faq-question-text { translate: 4px 0; }
+    .cal-day[data-date]:not(.past,.blocked-day,.occupied):hover { scale: 1.08; }
+  }
+  body:not(.admin-page) :is(.btn, .nav-link, .hero-scroll, .contact-house-btn, .cal-nav-btn, .gallery-thumb, .faq-question, .cal-day[data-date]):not(:disabled, .past, .blocked-day, .occupied):active {
+    scale: .96;
+    transition-duration: 75ms;
+  }
+  .house-card:focus-within { box-shadow: var(--shadow-xl); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  body:not(.admin-page) :is(.btn, .nav-link, .hero-scroll, .contact-house-btn, .cal-nav-btn, .gallery-thumb, .faq-question, .cal-day, .house-card, .house-card-img, .house-overlay, .faq-icon, .faq-answer) {
+    transition: none !important;
+    animation: none !important;
+  }
+  body:not(.admin-page) :is(.house-card, .house-card-img, .gallery-thumb, .btn, .cal-day):hover { transform: none !important; }
+}
