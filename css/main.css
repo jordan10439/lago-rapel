@@ -1830,3 +1830,16 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
   }
 }
 @media (prefers-reduced-motion: reduce) { .fade-in {transition:none;transform:none;opacity:1} }
+
+/* Lectura en páginas públicas */
+body:not(.admin-page) { --font-display: var(--font-body); }
+body:not(.admin-page) :is(h1,h2,h3) { text-wrap: balance; letter-spacing: -.025em; line-height: 1.2; }
+body:not(.admin-page) :is(button,input,select,textarea) { font-family: inherit; }
+body:not(.admin-page) :is(.faq-answer-inner,.property-description p,.faq-question-text) { font-size: 1rem; line-height: 1.6; }
+body:not(.admin-page) .cal-day { font-size: .94rem; font-variant-numeric: tabular-nums; }
+body:not(.admin-page) .cal-day-header { font-size: .82rem; }
+@media(max-width:600px) {
+  body:not(.admin-page) .nav-logo { font-size: 1rem; }
+  .hero-title, .property-hero-title { font-size: clamp(1.8rem,8vw,2.5rem); }
+  .booking-form input { font-size: 1rem; }
+}
