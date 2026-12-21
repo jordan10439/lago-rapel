@@ -111,7 +111,7 @@ const CONFIG = {
   // ── Contacto ─────────────────────────────────────────────
   contact: {
     whatsapp: "56962849942",
-    email:    "contacto@lagorapel.cl"
+    email:    "miradorllallauquen@gmail.com"
   },
 
   // ── Horarios ─────────────────────────────────────────────
