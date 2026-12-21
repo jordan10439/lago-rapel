@@ -56,6 +56,13 @@
             <h2>Sobre esta propiedad</h2>
             <p id="propertyDesc"></p>
 
+            <h2>Distribución de las 3 habitaciones</h2>
+            <dl style="margin:0 0 26px;line-height:1.6;color:var(--text-mid)">
+              <dt style="font-weight:700;color:var(--lake-deep)">Habitaciones 1 y 2</dt>
+              <dd style="margin:0 0 12px">Una cama de 2 plazas en cada habitación.</dd>
+              <dt style="font-weight:700;color:var(--lake-deep)">Habitación 3</dt>
+              <dd style="margin:0">Dos camas de plaza y media y un camarote de plaza y media.</dd>
+            </dl>
             <!-- Galería de fotos -->
             <div class="photo-gallery" id="photoGallery" style="display:none"></div>
 
@@ -95,7 +102,7 @@
             <div style="background:var(--lake-deep);border-radius:var(--radius-lg);padding:24px;color:#fff">
               <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px">
                 <div>
-                  <div style="font-size:0.82rem;opacity:0.8;text-transform:uppercase;letter-spacing:0.05em">Precio único todo el año</div>
+                  <div style="font-size:0.82rem;opacity:0.8;text-transform:uppercase;letter-spacing:0.05em">Precio</div>
                   <div style="font-size:2rem;font-weight:800;color:#bae6fd">$120.000 <small style="font-size:1rem;font-weight:400;color:rgba(255,255,255,0.85)">/ noche</small></div>
                 </div>
                 <div style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:10px 14px;font-size:0.85rem">
@@ -118,11 +125,8 @@
               <span>📍</span>
               <span id="mapAddress">Santa Eliana 294, Llallauquén, Lago Rapel</span>
             </div>
-            <a href="https://maps.app.goo.gl/ZRKbMKAkWGutcPvq6" target="_blank" rel="noopener"
-               style="display:inline-flex;align-items:center;gap:10px;background:var(--lake-deep);color:#fff;padding:14px 24px;border-radius:10px;text-decoration:none;font-weight:600;font-size:0.95rem;transition:opacity 0.2s"
-               onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
-              🗺️ Ver ubicación en Google Maps
-            </a>
+            <iframe title="Mapa del sector de Casa 1 en Santa Eliana, Llallauquén" src="https://www.google.com/maps?ll=-34.2236447,-71.4408051&amp;z=17&amp;hl=es&amp;output=embed" style="display:block;width:100%;height:clamp(265px,38vw,390px);border:0;border-radius:14px" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <p style="margin:10px 0;font-size:.94rem">Ubicación aproximada del sector · <a style="text-decoration:underline" href="https://www.google.com/maps/@-34.2236447,-71.4408051,17z" target="_blank" rel="noopener">Ampliar mapa</a></p>
           </div>
 
           <!-- FAQ -->
@@ -187,7 +191,7 @@
 
             <!-- Form -->
             <form id="bookingForm">
-              <div class="booking-card-title" style="font-size:1rem;margin-bottom:16px;">📝 Datos para la solicitud</div>
+              <div class="booking-card-title" style="font-size:1rem;margin-bottom:16px;">Datos para tu consulta</div>
 
               <input type="hidden" id="formCheckIn">
               <input type="hidden" id="formCheckOut">
@@ -203,24 +207,8 @@
                 </div>
               </div>
 
-              <!-- Abono notice -->
-              <div style="background:#fef2f2;border:1.5px solid #dc2626;border-radius:10px;padding:14px;margin-bottom:16px;font-size:0.82rem;color:#7f1d1d;line-height:1.6;">
-                ⚠️ <strong>Para confirmar la reserva se requiere un abono de $100.000.</strong><br>
-                La reserva solo quedará confirmada una vez recibido y validado el comprobante de pago.
-              </div>
-
-              <!-- Pre-button text -->
-              <p style="font-size:0.82rem;color:var(--text-light);margin-bottom:14px;line-height:1.5;text-align:center;">
-                Al confirmar, se enviará la solicitud al propietario por WhatsApp para coordinar el pago y validar la disponibilidad.
-              </p>
-
-              <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
-                💬 Confirmar Reserva
-              </button>
-
-              <p style="font-size:0.74rem;color:var(--text-light);text-align:center;margin-top:10px;">
-                Se abrirá WhatsApp con los datos de tu reserva pre-escritos.
-              </p>
+              <button type="submit" class="btn btn-primary btn-full" id="submitBtn" style="white-space:normal">Consultar por WhatsApp</button>
+              <p style="font-size:.93rem;color:var(--text-mid);text-align:center;margin-top:12px;line-height:1.5">Se abrirá WhatsApp con tus fechas y el precio estimado. Podrás revisar el mensaje antes de enviarlo. La consulta no confirma la reserva.</p>
             </form>
           </div>
         </aside>

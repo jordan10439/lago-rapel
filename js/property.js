@@ -247,7 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const nightLabel    = nights === 1 ? "noche" : "noches";
       const msg = encodeURIComponent(
         (houseId===1 ?
-        `Hola, quiero solicitar una reserva en ${CONFIG.brand.name}.\n` +
+        `Hola, quisiera consultar la disponibilidad de Casa 1 en ${CONFIG.brand.name}.\n` +
         `Propiedad: ${house.displayName} (${house.address})\n`  : "Solicitud de reserva – Cabañas Santa Eliana 353\n") +
         `Nombre: ${firstName} ${lastName}\n` +
         `Cantidad de personas: ${persons} (${adultsLabel}${childrenLabel})\n` +
@@ -255,10 +255,10 @@ document.addEventListener("DOMContentLoaded", () => {
         `Fecha de salida: ${formatDateCL(checkOut)}\n` +
         `Estadía: ${nights} ${nightLabel}\n` +
         `Total estimado: ${formatCLP(result?.total || 0)}\n\n` +
-        `Entiendo que la reserva se confirma una vez enviado y validado el comprobante de pago del abono de $100.000.`
+        (houseId===1 ? "¿Me pueden confirmar si está disponible para esas fechas? ¡Gracias!" : `Entiendo que la reserva se confirma una vez enviado y validado el comprobante de pago del abono de $100.000.`)
       );
 
-      showToast("✅ Solicitud guardada. Abriendo WhatsApp...", "success");
+      showToast(houseId===1 ? "Abriendo WhatsApp para tu consulta…" : "✅ Solicitud guardada. Abriendo WhatsApp...", "success");
 
       // Reset
       bookingForm.reset();

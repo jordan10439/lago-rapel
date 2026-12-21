@@ -27,7 +27,7 @@ const CONFIG = {
       maxIncluded: 8,
       description: "Acogedora casa ubicada en Santa Eliana 294, Llallauquén. Casa individual, no compartida, con terreno propio, 2 baños, piscina privada, acceso directo al Lago Rapel, WiFi y TV. Amplio jardín y espacios para disfrutar en familia.",
       amenities: [
-        { icon: "🛏️", text: "Dormitorios cómodos" },
+        { icon: "🛏️", text: "3 habitaciones" },
         { icon: "🚿", text: "2 baños" },
         { icon: "🍳", text: "Cocina equipada" },
         { icon: "🏊", text: "Piscina privada" },
@@ -174,7 +174,7 @@ const CONFIG = {
     },
     {
       q: "¿Hay descuentos o precios especiales?",
-      a: `<strong>No.</strong> El valor publicado en la página es el precio final y único todo el año. <strong>No se realizan precios especiales ni descuentos personalizados.</strong><br><br>
+      a: `<strong>No.</strong> El valor publicado en la página es el precio por noche. <strong>No se realizan precios especiales ni descuentos personalizados.</strong><br><br>
         El precio se calcula automáticamente según:
         <ul>
           <li>🏠 La propiedad elegida (Casa 1: $120.000/noche · Cabaña 1 o 2: $100.000/noche)</li>
@@ -191,8 +191,8 @@ const CONFIG = {
           <li>Elige tus fechas en el calendario (🟢 verde = disponible, ⚫ gris = no disponible)</li>
           <li>Ingresa nombre, apellido y cantidad de personas</li>
           <li>Revisa el precio total calculado automáticamente</li>
-          <li>Presiona <strong>"Confirmar Reserva"</strong> para enviar la solicitud por WhatsApp</li>
-          <li>Transfiere el <strong>abono de $100.000</strong> y envía el comprobante por WhatsApp</li>
+          <li>Abre WhatsApp desde el formulario y envía tu consulta para verificar la disponibilidad</li>
+          <li>Cuando te confirmemos la disponibilidad, transfiere el <strong>abono de $100.000</strong> y envía el comprobante por WhatsApp</li>
           <li>La reserva queda confirmada una vez validado el comprobante</li>
         </ol>`
     }
