@@ -396,19 +396,32 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
 }
 .hero-scroll {
   position: absolute;
-  bottom: 32px;
+  bottom: max(24px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: rgba(255,255,255,0.7);
-  font-size: 0.78rem;
+  gap: 12px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.78);
+  background: rgba(5,41,53,.86);
+  box-shadow: 0 4px 16px rgba(0,0,0,.25);
+  color: white;
+  font-size: clamp(1.1rem, 2vw, 1.3rem);
+  line-height: 1.25;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
   animation: bounce 2s infinite;
   z-index: 2;
 }
-.scroll-arrow { font-size: 1.2rem; }
+.hero-scroll:hover, .hero-scroll:focus-visible { background: #063849; }
+.hero-scroll .scroll-arrow { width: 26px; height: 26px; }
+@media (prefers-reduced-motion: reduce) { .hero-scroll { animation: none; } }
+@media (max-width: 640px), (max-height: 760px) {
+  .hero { height: auto; min-height: max(640px,100svh); padding: 94px 0 108px; }
+}
 @keyframes bounce {
   0%, 100% { transform: translateX(-50%) translateY(0); }
   50%       { transform: translateX(-50%) translateY(8px); }
