@@ -83,7 +83,7 @@
 
     <!-- ─── CONTENT ─── -->
     <div class="admin-content">
-<button type="button" id="newStay" class="payBtn">＋ Agregar reserva manual</button>
+<button type="button" id="jumpMonth" class="payBtn">Calendario</button> <button type="button" id="newStay" class="payBtn">＋ Agregar reserva manual</button>
 <dialog id="stayDialog" aria-labelledby="stayTitle">
 <form id="stayForm">
 <h2 id="stayTitle"></h2><p id="stayInfo"></p>
@@ -147,9 +147,18 @@
         <section id="units" class="admin-card">
           <div class="admin-card-title">Ocupación mensual</div>
           <div id="migration"></div>
-          <input type="month" id="period" aria-label="Mes de ocupación">
+          <div class="monthSplit">
+          <div id="visualMonth">
+            <div class="monthNav"><button id="goBackMonth" aria-label="Mes anterior">‹</button><input type="month" id="period" aria-label="Mes de ocupación"><button id="goNextMonth" aria-label="Mes siguiente">›</button></div>
+            <div class="unitPick"><button data-unit="1">Casa 1</button><button data-unit="2">Cabaña 1</button><button data-unit="3">Cabaña 2</button></div>
+            <div class="dayKey"><span>Libre</span><span>Ocupado</span><span>Bloqueado</span></div>
+            <div class="weekdayRow"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+            <div id="dayGrid"></div>
+            <p class="monthHint">Cada cuadro va de 00 a 24 h. La mitad izquierda es la mañana y la derecha, la tarde. Toca un día para ver los horarios.</p>
+            <div id="dayInfo" aria-live="polite"></div>
+          </div><div class="monthList">
           <button id="refresh">Actualizar</button><button id="optimize">Optimizar distribución</button>
-          <div id="assignments"></div>
+          <div id="assignments"></div></div></div>
           <details><summary style="cursor:pointer">Calendario privado por noche</summary><div id="nights"></div></details>
         </section>
 <div class="admin-card">

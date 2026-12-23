@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
   StorageManager.getAllRequests=()=>state.rows.filter(r=>r.status!=='block');
   StorageManager.getBlockedDates=id=>state.rows.filter(r=>r.status==='block'&&r.houseId===id).map(r=>({...r,start:r.checkIn,end:r.checkOut}));
   async function checkAuth(){
-    try{state=await bookingAPI({op:'read'});showApp();draw();if(location.hash==="#nueva-reserva"){history.replaceState(null,"",location.pathname);openStay()}}
+    try{state=await bookingAPI({op:'read'});showApp();draw();if(location.hash==="#calendario")el("jumpMonth").click();if(location.hash==="#nueva-reserva"){history.replaceState(null,"",location.pathname);openStay()}}
     catch(e){if(state)alert(e.message);else location.reload()}
   }
   el('loginForm').onsubmit=async e=>{
@@ -450,7 +450,7 @@ document.addEventListener("DOMContentLoaded", () => {
       await bookingAPI({...data,op:editing?'payment':'manual',id:editing?.id,version:openedVersion});
       dlg.close();
       if(!editing){
-        el('period').value=data.checkIn.slice(0,7);
+        el('period').value=data.checkIn.slice(0,7);chosenUnit=data.houseId;chosenDate=data.checkIn;
         el('resFilter').value='all';
         el('resFilter').dispatchEvent(new Event('change'));
         document.querySelector('[data-panel="panelReservations"]').click();
@@ -500,12 +500,76 @@ document.addEventListener("DOMContentLoaded", () => {
   window.deleteSolicitud=remove;
   el('refresh').onclick=()=>refresh().catch(()=>location.reload());
   el('optimize').onclick=()=>change({op:'optimize'},true);
-  el('period').value=toISODate(new Date()).slice(0,7);
+  let chosenUnit=1,chosenDate='';
+  const santiagoDate=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Santiago'}).format(new Date());
+  function daySpans(rows,id,date){
+    const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
+    return rows.filter(r=>r.houseId===id&&r.checkIn<=date&&r.checkOut>=date&&['accepted','block'].includes(r.status)).map(r=>{
+      const blocked=r.status==='block';
+      const start=r.checkIn===date?mins(r.arrival||'12:30'):0;
+      const end=r.checkOut===date?mins(r.departure||'12:00'):1440;
+      return {r,start,end,blocked};
+    }).filter(v=>v.end>v.start).sort((a,b)=>a.start-b.start);
+  }
+  function paintMonth(){
+    const month=el('period').value;if(!month)return;
+    const today=santiagoDate(),[year,m]=month.split('-').map(Number);
+    const grid=el('dayGrid'),info=el('dayInfo');
+    grid.replaceChildren();
+    if(!chosenDate.startsWith(month))chosenDate=today.startsWith(month)?today:month+'-01';
+    document.querySelectorAll('[data-unit]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.unit===chosenUnit)));
+    const pad=n=>String(n).padStart(2,'0');
+    const clock=n=>pad(Math.floor(n/60))+':'+pad(n%60);
+    const describe=v=>(v.blocked?'Bloqueado':'Ocupado')+' '+clock(v.start)+' – '+clock(v.end);
+    const days=new Date(year,m,0).getDate();
+    for(let n=1;n<=days;n++){
+      const date=month+'-'+pad(n),spans=daySpans(state.rows,chosenUnit,date);
+      const b=document.createElement('button');b.type='button';
+      if(n===1)b.style.gridColumnStart=String((new Date(year,m-1,1).getDay()+6)%7+1);
+      b.setAttribute('aria-label',formatDateCL(date)+' '+(spans.map(describe).join(', ')||'Libre'));
+      if(date===today)b.setAttribute('aria-current','date');
+      b.setAttribute('aria-pressed',String(date===chosenDate));
+      for(const v of spans){
+        const mark=document.createElement('i');
+        mark.style.left=v.start/14.4+'%';mark.style.width=(v.end-v.start)/14.4+'%';
+        if(v.blocked)mark.className='hold';
+        b.append(mark);
+      }
+      const num=document.createElement('span');num.textContent=n;b.append(num);
+      b.onclick=()=>{chosenDate=date;paintMonth();grid.children[n-1].focus({preventScroll:true})};grid.append(b);
+      if(date!==chosenDate)continue;
+      info.replaceChildren();
+      const title=document.createElement('strong');title.textContent=HOUSE_NAMES[chosenUnit].split(' – ')[0]+' · '+formatDateCL(date);info.append(title);
+      if(!spans.length)info.append(' · Libre todo el día');
+      for(const v of spans){
+        const line=document.createElement('p'),r=v.r;
+        line.textContent=describe(v)+' · '+(r.guestName||r.reason||'Bloqueo');info.append(line);
+        if(!v.blocked)button(info,'Ver pagos y horarios',()=>openStay(r));
+      }
+      if(!spans.some(v=>v.r.checkOut>date)){
+        button(info,'Agregar reserva',()=>{openStay();fields.houseId.value=chosenUnit;fields.checkIn.value=date});
+      }
+    }
+  }
+  el('jumpMonth').onclick=()=>{
+    document.querySelector('[data-panel="panelDashboard"]').click();
+    el('units').scrollIntoView({block:'start'});
+  };
+  document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{chosenUnit=Number(b.dataset.unit);paintMonth()});
+  function stepMonth(delta){
+    const [y,m]=(el('period').value||santiagoDate().slice(0,7)).split('-').map(Number);
+    const d=new Date(y,m-1+delta,1);
+    el('period').value=toISODate(d).slice(0,7);draw();
+  }
+  el('goBackMonth').onclick=()=>stepMonth(-1);
+  el('goNextMonth').onclick=()=>stepMonth(1);
+  el('period').value=santiagoDate().slice(0,7);
   el('period').onchange=draw;
   function button(parent,label,action){
     const b=document.createElement('button');b.textContent=label;b.onclick=action;parent.append(b);
   }
   function draw(){
+    paintMonth();
     const migration=el('migration');
     const requests=StorageManager.get('requests',[]);
     const blocks=HOUSE_IDS.flatMap(houseId=>StorageManager.get('blocked_'+houseId,[]).map(b=>({...b,houseId,checkIn:b.start,checkOut:b.end})));

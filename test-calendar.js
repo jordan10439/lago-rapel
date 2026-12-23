@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),src=require('node:fs').readFileSync(__dirname+'/js/admin.js','utf8');
+const daySpans=new Function(src.slice(src.indexOf('function daySpans'),src.indexOf('function paintMonth'))+';return daySpans')();
+const a={houseId:1,status:'accepted',checkIn:'2028-02-28',checkOut:'2028-03-01'};
+const b={...a,checkIn:a.checkOut,checkOut:'2028-03-04',arrival:'15:00'};
+let spans=date=>daySpans([a,b,{...a,status:'pending'},{...a,houseId:2}],1,date).map(x=>[x.start,x.end]);
+assert.deepEqual(spans(a.checkIn),[[750,1440]]);
+assert.deepEqual(spans('2028-02-29'),[[0,1440]]);
+assert.deepEqual(spans(a.checkOut),[[0,720],[900,1440]]);
+assert.deepEqual(spans(b.checkOut),[[0,720]]);
+assert.deepEqual(spans('2028-03-05'),[]);
+assert.equal(daySpans([{...a,status:'block'}],1,a.checkIn)[0].blocked,true);
