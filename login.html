@@ -48,7 +48,7 @@ form.onsubmit=async e=>{
  button.disabled=true;
  try{
    await bookingAPI({op:'login',user:document.getElementById('loginUser').value.trim(),pass:document.getElementById('loginPass').value});
-   location.replace('/gestion-rapel');
+   location.reload();
  }catch(err){error.textContent=err.message;error.classList.add('show');button.disabled=false}
 };
 </script></body></html>

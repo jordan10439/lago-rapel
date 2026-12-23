@@ -83,7 +83,7 @@
 
     <!-- ─── CONTENT ─── -->
     <div class="admin-content">
-<button id="newStay" class="payBtn">＋ Reserva manual</button>
+<button type="button" id="newStay" class="payBtn">＋ Agregar reserva manual</button>
 <dialog id="stayDialog" aria-labelledby="stayTitle">
 <form id="stayForm">
 <h2 id="stayTitle"></h2><p id="stayInfo"></p>
@@ -96,11 +96,11 @@
 </fieldset>
 <div class="payTimes"><label>Hora de ingreso<input name="arrival" type="time" required value="12:30"></label>
 <label>Hora de salida<input name="departure" type="time" required value="12:00"></label></div>
-<label>Total acordado ($)<input name="totalPrice" type="number" min="0" max="9999999999" required inputmode="numeric"></label>
+<label>Total acordado ($)<input name="totalPrice" placeholder="Ej. 240000" type="number" min="0" max="9999999999" required inputmode="numeric"></label>
 <label>Abonos acumulados ($)<input name="paid" type="number" min="0" required inputmode="numeric"></label>
 <output id="outstanding" aria-live="polite"></output>
 <p id="stayError" role="alert"></p>
-<div class="payTimes"><button type="button" id="stayClose">Cancelar</button><button id="staySave" class="payBtn">Guardar</button></div>
+<div class="payTimes"><button type="button" id="stayClose">Cancelar</button><button type="submit" id="staySave" class="payBtn">Guardar</button></div>
 </form></dialog>
 
       <!-- ══ DASHBOARD ══ -->
@@ -210,7 +210,7 @@
 
       <!-- ══ RESERVAS CONFIRMADAS ══ -->
       <div id="panelReservations" class="admin-panel">
-        <div class="admin-page-title">📋 Reservas Confirmadas</div>
+        <div class="admin-page-title">📋 Reservas Confirmadas</div><button type="button" class="payBtn" id="addFromReservations">＋ Agregar reserva manual</button>
         <div class="admin-page-subtitle">Revisa las estadías por alojamiento. Eliminar una reserva libera sus fechas.</div>
 
         <div class="admin-card" style="margin-bottom:16px">

@@ -53,7 +53,6 @@ function handle(state,x,admin){
     check([arrival,departure].every(t=>typeof t==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)),'Revisa los horarios.');
     let item=r;
     if(x.op==='manual'){
-      check(state.ready,'Revisa primero los datos anteriores en el resumen.');
       const guestName=clean(x.guestName), dates=range(x);
       const nights=(Date.parse(dates.checkOut)-Date.parse(dates.checkIn))/day;
       check(guestName&&nights<=3660&&Number.isInteger(x.persons)&&x.persons>0&&x.persons<=10000,'Revisa el nombre, las fechas y los huéspedes.');

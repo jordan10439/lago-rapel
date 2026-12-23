@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
   StorageManager.getAllRequests=()=>state.rows.filter(r=>r.status!=='block');
   StorageManager.getBlockedDates=id=>state.rows.filter(r=>r.status==='block'&&r.houseId===id).map(r=>({...r,start:r.checkIn,end:r.checkOut}));
   async function checkAuth(){
-    try{state=await bookingAPI({op:'read'});showApp();draw()}
+    try{state=await bookingAPI({op:'read'});showApp();draw();if(location.hash==="#nueva-reserva"){history.replaceState(null,"",location.pathname);openStay()}}
     catch(e){if(state)alert(e.message);else location.reload()}
   }
   el('loginForm').onsubmit=async e=>{
@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ── Navigation ─────────────────────────────────────────
   document.querySelectorAll(".admin-nav-item").forEach(item => {
     item.addEventListener("click", () => {
-      const panel = item.dataset.panel;
+      const panel = item.dataset.panel;el('newStay').hidden=panel==='panelReservations';
       window.scrollTo(0,0);document.querySelector('.admin-content').scrollTop=0;
       document.querySelectorAll(".admin-nav-item").forEach(i => i.classList.remove("active"));
       document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
@@ -438,7 +438,7 @@ document.addEventListener("DOMContentLoaded", () => {
     el('staySave').textContent=r?'Guardar':'Confirmar reserva';
     balance();dlg.showModal();dlg.scrollTop=0;
   }
-  el('newStay').onclick=()=>openStay();
+  el('newStay').onclick=el('addFromReservations').onclick=()=>openStay();
   el('stayClose').onclick=()=>dlg.close();
   form.oninput=balance;
   form.onsubmit=async e=>{
@@ -449,9 +449,16 @@ document.addEventListener("DOMContentLoaded", () => {
     try{
       await bookingAPI({...data,op:editing?'payment':'manual',id:editing?.id,version:openedVersion});
       dlg.close();
+      if(!editing){
+        el('period').value=data.checkIn.slice(0,7);
+        el('resFilter').value='all';
+        el('resFilter').dispatchEvent(new Event('change'));
+        document.querySelector('[data-panel="panelReservations"]').click();
+      }
       await refresh().catch(()=>location.reload());
-      showAdminToast('Cambios guardados','success');
-    }catch(err){el('stayError').textContent=err.message}
+      if(!editing)el('resBody'+data.houseId).closest('.admin-card')?.scrollIntoView({block:'start'});
+      showAdminToast(editing?'Cambios guardados':'Reserva registrada y fechas ocupadas','success');
+    }catch(err){el('stayError').textContent=err.message;el('stayError').scrollIntoView({block:'nearest'})}
     finally{el('staySave').disabled=false}
   };
   document.addEventListener('click',e=>{

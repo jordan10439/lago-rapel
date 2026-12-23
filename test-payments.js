@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),{handle}=require('./data');
-const state={rows:[],seq:0,ready:true,version:1};
+const state={rows:[],seq:0,ready:false,version:1};
 const m={op:'manual',version:1,houseId:2,guestName:'Ana Prueba',persons:4,checkIn:'2030-01-01',checkOut:'2030-01-04',totalPrice:300000,paid:100000,arrival:'12:30',departure:'11:45'};
 assert.throws(()=>handle(state,m,false));
 handle(state,m,true);
@@ -10,6 +10,7 @@ assert.equal(state.rows[0].totalPrice-state.rows[0].paid,50000);
 handle(state,{...m,houseId:3,op:'request',firstName:'A',lastName:'B',adults:2,children:0},false);
 assert.equal(state.rows[1].paid,undefined);
 handle(state,{...m,op:'payment',id:2},true);
+state.ready=true;
 handle(state,{op:'accept',version:1,id:2,apply:true},true);
 assert.equal(state.rows[1].paid,100000);
 assert.equal(state.rows[1].departure,'11:45');
