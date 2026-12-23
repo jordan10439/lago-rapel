@@ -6,7 +6,8 @@ const clock=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Santiago'});
 const today=()=>clock.format(new Date());
 const fixed = r => r.locked || r.status==='block' || r.houseId===1 || r.checkIn<=today() && r.status==='accepted' && r.assigned;
 const busy = rows => rows.filter(r=>['accepted','block'].includes(r.status));
-const overlap = (a,b)=>a.checkIn<b.checkOut && b.checkIn<a.checkOut;
+const endDay = r=>Date.parse(r.checkOut)/day + Number(r.departure>'12:00');
+const overlap = (a,b)=>Date.parse(a.checkIn)/day<endDay(b) && Date.parse(b.checkIn)/day<endDay(a);
 
 // Sweep half-open stays. The last departure on each unit is sufficient
 // for feasibility and scoring. Equal states keep the cheapest predecessor.
@@ -18,7 +19,7 @@ function plan(rows, candidate=null, optimize=false){
   const stays=list.filter(r=>r.houseId!==1).sort((a,b)=>a.checkIn.localeCompare(b.checkIn)||a.id-b.id);
   let states=[{ends:[-Infinity,-Infinity],cost:0,moves:0}];
   for(const r of stays){
-    const start=Date.parse(r.checkIn)/day, end=Date.parse(r.checkOut)/day;
+    const start=Date.parse(r.checkIn)/day, end=endDay(r);
     const next=new Map();
     const units=fixed(r)?[r.houseId]:[2,3];
     for(const prev of states) for(const unit of units){

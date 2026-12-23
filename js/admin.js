@@ -507,8 +507,9 @@ document.addEventListener("DOMContentLoaded", () => {
     return rows.filter(r=>r.houseId===id&&r.checkIn<=date&&r.checkOut>=date&&['accepted','block'].includes(r.status)).map(r=>{
       const blocked=r.status==='block';
       const start=r.checkIn===date?mins(r.arrival||'12:30'):0;
-      const end=r.checkOut===date?mins(r.departure||'12:00'):1440;
-      return {r,start,end,blocked};
+      const late=r.checkOut===date&&r.departure>'12:00';
+      const end=r.checkOut===date&&!late?mins(r.departure||'12:00'):1440;
+      return {r,start,end,blocked,late};
     }).filter(v=>v.end>v.start).sort((a,b)=>a.start-b.start);
   }
   function paintMonth(){
@@ -520,7 +521,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll('[data-unit]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.unit===chosenUnit)));
     const pad=n=>String(n).padStart(2,'0');
     const clock=n=>pad(Math.floor(n/60))+':'+pad(n%60);
-    const describe=v=>(v.blocked?'Bloqueado':'Ocupado')+' '+clock(v.start)+' – '+clock(v.end);
+    const describe=v=>v.late?"Salida a las "+v.r.departure+" · Tarde completa bloqueada":(v.blocked?'Bloqueado':'Ocupado')+' '+clock(v.start)+' – '+clock(v.end);
     const days=new Date(year,m,0).getDate();
     for(let n=1;n<=days;n++){
       const date=month+'-'+pad(n),spans=daySpans(state.rows,chosenUnit,date);
@@ -546,7 +547,7 @@ document.addEventListener("DOMContentLoaded", () => {
         line.textContent=describe(v)+' · '+(r.guestName||r.reason||'Bloqueo');info.append(line);
         if(!v.blocked)button(info,'Ver pagos y horarios',()=>openStay(r));
       }
-      if(!spans.some(v=>v.r.checkOut>date)){
+      if(!spans.some(v=>v.late||v.r.checkOut>date)){
         button(info,'Agregar reserva',()=>{openStay();fields.houseId.value=chosenUnit;fields.checkIn.value=date});
       }
     }
@@ -592,7 +593,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if(!state.ready)button(migration,'Habilitar confirmaciones',()=>confirm('¿Revisaste las reservas y bloqueos de todos los dispositivos anteriores?')&&change({op:'ready'}));
     const month=el('period').value;if(!month)return;
-    const list=state.rows.filter(r=>['accepted','block'].includes(r.status)&&r.checkIn.slice(0,7)<=month&&r.checkOut>month+'-01').sort((a,b)=>a.checkIn.localeCompare(b.checkIn));
+    const list=state.rows.filter(r=>['accepted','block'].includes(r.status)&&r.checkIn.slice(0,7)<=month&&(r.checkOut>month+'-01'||(r.checkOut===month+'-01'&&r.departure>'12:00'))).sort((a,b)=>a.checkIn.localeCompare(b.checkIn));
     const box=el('assignments');box.replaceChildren();
     for(const id of [1,2,3]){
       const h=document.createElement('h4');h.textContent=HOUSE_NAMES[id];box.append(h);
@@ -614,7 +615,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const date=month+'-'+String(i).padStart(2,'0');
       const row=table.insertRow(-1);row.insertCell().textContent=i;
       for(const id of [1,2,3]){
-        const item=list.find(r=>r.houseId===id&&r.checkIn<=date&&date<r.checkOut);
+        const item=list.find(r=>r.houseId===id&&r.checkIn<=date&&(date<r.checkOut||(date===r.checkOut&&r.departure>'12:00')));
         const cell=row.insertCell();cell.textContent=item?(item.guestName||item.reason):'Libre';
         cell.className=!item?'free':item.status==='block'?'blocked':'booked';
       }

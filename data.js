@@ -56,10 +56,13 @@ function handle(state,x,admin){
       const guestName=clean(x.guestName), dates=range(x);
       const nights=(Date.parse(dates.checkOut)-Date.parse(dates.checkIn))/day;
       check(guestName&&nights<=3660&&Number.isInteger(x.persons)&&x.persons>0&&x.persons<=10000,'Revisa el nombre, las fechas y los huéspedes.');
-      check(!busy(rows).some(a=>a.houseId===dates.houseId&&overlap(a,dates)),conflict,409);
+      check(!busy(rows).some(a=>a.houseId===dates.houseId&&overlap(a,{...dates,departure})),conflict,409);
       const now=new Date().toISOString();
       item={...dates,origin:dates.houseId,guestName,firstName:guestName,lastName:'',persons:x.persons,nights,status:'accepted',locked:dates.houseId!==1,assigned:true,createdAt:now,acceptedAt:now,manual:true};
     }else check(item&&['pending','accepted'].includes(item.status),'Reserva no disponible.');
+    if(x.op==='payment'&&item.status==='accepted'&&departure>'12:00'&&!(item.departure>'12:00')){
+      check(!busy(rows).some(a=>a!==item&&a.houseId===item.houseId&&a.checkIn===item.checkOut),'Ya hay otro ingreso o bloqueo ese día. Revisa las fechas antes de ampliar la salida.',409);
+    }
     Object.assign(item,{totalPrice,paid,arrival,departure});
     if(x.op==='manual')add(item);
   }else if(x.op==='import'){
