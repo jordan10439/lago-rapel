@@ -84,6 +84,7 @@
     <!-- ─── CONTENT ─── -->
     <div class="admin-content">
 <button type="button" id="jumpMonth" class="payBtn">Calendario</button> <button type="button" id="newStay" class="payBtn">＋ Agregar reserva manual</button>
+<dialog id="stayPick" aria-labelledby="pickTitle"><h2 id="pickTitle"></h2><div id="pickRows"></div><form method="dialog"><button class="payBtn">Cerrar</button></form></dialog>
 <dialog id="stayDialog" aria-labelledby="stayTitle">
 <form id="stayForm">
 <h2 id="stayTitle"></h2><p id="stayInfo"></p>
@@ -152,6 +153,7 @@
             <div class="monthNav"><button id="goBackMonth" aria-label="Mes anterior">‹</button><input type="month" id="period" aria-label="Mes de ocupación"><button id="goNextMonth" aria-label="Mes siguiente">›</button></div>
             <div class="unitPick"><button data-unit="1">Casa 1</button><button data-unit="2">Cabaña 1</button><button data-unit="3">Cabaña 2</button></div>
             <div class="dayKey"><span>Libre</span><span>Ocupado</span><span>Bloqueado</span></div>
+            <p class="monthHint">Cada número con <b>#</b> identifica una reserva. Si ves dos en un día, una termina y otra comienza. Toca la fecha para abrir la reserva o elegir entre ambas.</p>
             <div class="weekdayRow"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
             <div id="dayGrid"></div>
             <p class="monthHint">Cada cuadro va de 00 a 24 h. La mitad izquierda es la mañana y la derecha, la tarde. Si la salida es después de las 12:00, toda la tarde queda ocupada. Toca el día para ver la hora real.</p>

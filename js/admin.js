@@ -430,8 +430,8 @@ document.addEventListener("DOMContentLoaded", () => {
     editing=r;openedVersion=state.version;
     form.reset();el('stayError').textContent='';
     el('stayFields').hidden=el('stayFields').disabled=!!r;
-    el('stayTitle').textContent=r?'Pagos y horarios':'Reserva manual';
-    el('stayInfo').textContent=r?r.guestName+' · '+HOUSE_NAMES[r.houseId]+' · '+formatDateCL(r.checkIn)+' al '+formatDateCL(r.checkOut):'Al guardar se confirmará la reserva y se ocuparán las noches seleccionadas.';
+    el('stayTitle').textContent=r?'Reserva #'+r.id:'Reserva manual';
+    el('stayInfo').textContent=r?r.guestName+' · '+r.persons+(r.persons===1?' persona':' personas')+' · '+HOUSE_NAMES[r.houseId]+' · '+formatDateCL(r.checkIn)+' al '+formatDateCL(r.checkOut):'Al guardar se confirmará la reserva y se ocuparán las noches seleccionadas.';
     fields.totalPrice.value=r?.totalPrice??'';
     fields.paid.value=r?(r.paid??''):0;
     fields.arrival.value=r?.arrival||'12:30';fields.departure.value=r?.departure||'12:00';
@@ -512,6 +512,22 @@ document.addEventListener("DOMContentLoaded", () => {
       return {r,start,end,blocked,late};
     }).filter(v=>v.end>v.start).sort((a,b)=>a.start-b.start);
   }
+  function stayColor(id){
+    return ['#553391','#174990','#842351','#81330b','#124558','#412666','#982531'][id%7];
+  }
+  function visitDay(date,spans){
+    const visits=spans.filter(v=>!v.blocked);
+    if(!visits.length){el('dayInfo').scrollIntoView({block:'nearest'});return}
+    if(visits.length===1){openStay(visits[0].r);return}
+    const pick=el('stayPick'),rows=el('pickRows');rows.replaceChildren();
+    el('pickTitle').textContent=formatDateCL(date)+' · '+visits.length+' reservas';
+    for(const {r} of visits){
+      const action=r.checkOut===date?'Salida '+(r.departure||'12:00'):'Ingreso '+(r.arrival||'12:30');
+      button(rows,action+' · #'+r.id+' · '+r.guestName+' · '+r.persons+(r.persons===1?' persona':' personas'),()=>{pick.close();openStay(r)});
+      rows.lastElementChild.style.backgroundColor=stayColor(r.id);
+    }
+    pick.showModal();
+  }
   function paintMonth(){
     const month=el('period').value;if(!month)return;
     const today=santiagoDate(),[year,m]=month.split('-').map(Number);
@@ -527,7 +543,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const date=month+'-'+pad(n),spans=daySpans(state.rows,chosenUnit,date);
       const b=document.createElement('button');b.type='button';
       if(n===1)b.style.gridColumnStart=String((new Date(year,m-1,1).getDay()+6)%7+1);
-      b.setAttribute('aria-label',formatDateCL(date)+' '+(spans.map(describe).join(', ')||'Libre'));
+      b.setAttribute('aria-label',formatDateCL(date)+' '+(spans.map(v=>describe(v)+(v.blocked?'':' · #'+v.r.id+' '+v.r.guestName)).join(', ')||'Libre'));
       if(date===today)b.setAttribute('aria-current','date');
       b.setAttribute('aria-pressed',String(date===chosenDate));
       for(const v of spans){
@@ -537,15 +553,21 @@ document.addEventListener("DOMContentLoaded", () => {
         b.append(mark);
       }
       const num=document.createElement('span');num.textContent=n;b.append(num);
-      b.onclick=()=>{chosenDate=date;paintMonth();grid.children[n-1].focus({preventScroll:true})};grid.append(b);
+      for(const {r,blocked} of spans){
+        if(blocked)continue;
+        const tag=document.createElement('small');
+        tag.textContent='#'+r.id;tag.style.backgroundColor=stayColor(r.id);b.append(tag);
+      }
+      b.title=b.getAttribute('aria-label');
+      b.onclick=()=>{chosenDate=date;paintMonth();grid.children[n-1].focus({preventScroll:true});visitDay(date,spans)};grid.append(b);
       if(date!==chosenDate)continue;
       info.replaceChildren();
       const title=document.createElement('strong');title.textContent=HOUSE_NAMES[chosenUnit].split(' – ')[0]+' · '+formatDateCL(date);info.append(title);
       if(!spans.length)info.append(' · Libre todo el día');
       for(const v of spans){
         const line=document.createElement('p'),r=v.r;
-        line.textContent=describe(v)+' · '+(r.guestName||r.reason||'Bloqueo');info.append(line);
-        if(!v.blocked)button(info,'Ver pagos y horarios',()=>openStay(r));
+        line.textContent=(v.blocked?'':'#'+r.id+' · ')+describe(v)+' · '+(r.guestName||r.reason||'Bloqueo');info.append(line);
+        if(!v.blocked)button(info,'Abrir reserva #'+r.id,()=>openStay(r));
       }
       if(!spans.some(v=>v.late||v.r.checkOut>date)){
         button(info,'Agregar reserva',()=>{openStay();fields.houseId.value=chosenUnit;fields.checkIn.value=date});
