@@ -440,6 +440,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   el('newStay').onclick=el('addFromReservations').onclick=()=>openStay();
   el('stayClose').onclick=()=>dlg.close();
+  el('markPaid').onclick=()=>{
+    const amount=fields.totalPrice;
+    if(!amount.reportValidity())return;
+    fields.paid.value=amount.value;
+    balance();
+    el('outstanding').textContent+=editing?' · Pulsa Guardar para registrar el pago.':' · Confirma la reserva para registrar el pago.';
+  };
   form.oninput=balance;
   form.onsubmit=async e=>{
     e.preventDefault();
@@ -467,7 +474,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   function payment(r){
     return '<div class="payRow">Total '+formatCLP(r.totalPrice||0)+'<br>'+
-    (r.paid==null?'Abono sin registrar':'Abonado '+formatCLP(r.paid)+'<br><b>Saldo '+formatCLP(r.totalPrice-r.paid)+'</b>')+
+    (r.paid==null?'Abono sin registrar':'Abonado '+formatCLP(r.paid)+'<br><b>'+(r.paid===r.totalPrice?'✓ Pagado · ':'')+'Saldo '+formatCLP(r.totalPrice-r.paid)+'</b>')+
     '<br><button type="button" class="payBtn" data-stay="'+r.id+'">Editar pagos y horarios</button></div>';
   }
   async function refresh(){

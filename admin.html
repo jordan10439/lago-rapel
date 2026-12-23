@@ -99,6 +99,7 @@
 <label>Hora de salida<input name="departure" type="time" required value="12:00"></label></div>
 <label>Total acordado ($)<input name="totalPrice" placeholder="Ej. 240000" type="number" min="0" max="9999999999" required inputmode="numeric"></label>
 <label>Abonos acumulados ($)<input name="paid" type="number" min="0" required inputmode="numeric"></label>
+<button type="button" class="payBtn" id="markPaid" style="width:100%;margin-bottom:8px">Pagado</button>
 <output id="outstanding" aria-live="polite"></output>
 <p id="stayError" role="alert"></p>
 <div class="payTimes"><button type="button" id="stayClose">Cancelar</button><button type="submit" id="staySave" class="payBtn">Guardar</button></div>
