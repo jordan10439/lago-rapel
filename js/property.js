@@ -61,8 +61,13 @@ document.addEventListener("DOMContentLoaded", () => {
       "assets/img/gallery/cabanas/cocina-barra-2026.jpg",
       "assets/img/gallery/cabanas/lavaplatos-2026.jpg",
       "assets/img/gallery/cabanas/matrimonial-2026.jpg",
+      "assets/img/gallery/cabanas/matrimonial-ventanal-2026.jpg",
       "assets/img/gallery/cabanas/camarote-2026.jpg",
-      "assets/img/gallery/cabanas/cama-ventana-2026.jpg"
+      "assets/img/gallery/cabanas/cama-ventana-2026.jpg",
+      "assets/img/gallery/cabanas/dormitorio-triple-2026.jpg",
+      "assets/img/gallery/cabanas/camarote-entrada-2026.jpg",
+      "assets/img/gallery/cabanas/bano-2026.jpg",
+      "assets/img/gallery/cabanas/parrilla-2026.jpg"
   ];
   const STATIC_GALLERY = {
     1: [
