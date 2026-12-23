@@ -21,7 +21,7 @@ const CONFIG = {
       pageUrl: "casa1.html",
       address: "Santa Eliana 294, Llallauquén, Lago Rapel",
       mapsLink: "https://maps.app.goo.gl/ZRKbMKAkWGutcPvq6",
-      img: "assets/img/gallery/casa1/foto1_piscina.jpg",
+      img: "assets/img/gallery/casa1/lago-2026.jpg",
       pricePerNight: 120000,
       extraPersonPrice: 10000,
       maxIncluded: 8,
