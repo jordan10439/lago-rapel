@@ -53,13 +53,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Fotos estáticas por propiedad (archivos en el servidor)
   const cabinPhotos = [
-      "assets/img/gallery/cabanas/sala-2026.jpg",
-      "assets/img/gallery/cabanas/comedor-2026.jpg",
-      "assets/img/gallery/cabanas/sala-tv-2026.jpg",
-      "assets/img/gallery/cabanas/barra-2026.jpg",
-      "assets/img/gallery/cabanas/cocina-2026.jpg",
-      "assets/img/gallery/cabanas/cocina-barra-2026.jpg",
-      "assets/img/gallery/cabanas/lavaplatos-2026.jpg",
       "assets/img/gallery/cabanas/matrimonial-2026.jpg",
       "assets/img/gallery/cabanas/matrimonial-ventanal-2026.jpg",
       "assets/img/gallery/cabanas/camarote-2026.jpg",
@@ -67,20 +60,17 @@ document.addEventListener("DOMContentLoaded", () => {
       "assets/img/gallery/cabanas/dormitorio-triple-2026.jpg",
       "assets/img/gallery/cabanas/camarote-entrada-2026.jpg",
       "assets/img/gallery/cabanas/bano-2026.jpg",
+      "assets/img/gallery/cabanas/sala-2026.jpg",
+      "assets/img/gallery/cabanas/comedor-2026.jpg",
+      "assets/img/gallery/cabanas/sala-tv-2026.jpg",
+      "assets/img/gallery/cabanas/barra-2026.jpg",
+      "assets/img/gallery/cabanas/cocina-2026.jpg",
+      "assets/img/gallery/cabanas/cocina-barra-2026.jpg",
+      "assets/img/gallery/cabanas/lavaplatos-2026.jpg",
       "assets/img/gallery/cabanas/parrilla-2026.jpg"
   ];
   const STATIC_GALLERY = {
     1: [
-      "assets/img/gallery/casa1/lago-2026.jpg",
-      "assets/img/gallery/casa1/piscina-jardin-2026.jpg",
-      "assets/img/gallery/casa1/piscina-sol-2026.jpg",
-      "assets/img/gallery/casa1/piscina-2026.jpg",
-      "assets/img/gallery/casa1/jardin-2026.jpg",
-      "assets/img/gallery/casa1/fachada-2026.jpg",
-      "assets/img/gallery/casa1/entrada-lateral-2026.jpg",
-      "assets/img/gallery/casa1/living-2026.jpg",
-      "assets/img/gallery/casa1/comedor-2026.jpg",
-      "assets/img/gallery/casa1/cocina-2026.jpg",
       "assets/img/gallery/casa1/matrimonial-jardin-2026.jpg",
       "assets/img/gallery/casa1/matrimonial-ventana-2026.jpg",
       "assets/img/gallery/casa1/dormitorio-2026.jpg",
@@ -88,12 +78,22 @@ document.addEventListener("DOMContentLoaded", () => {
       "assets/img/gallery/casa1/camarote-2026.jpg",
       "assets/img/gallery/casa1/bano-2026.jpg",
       "assets/img/gallery/casa1/bano-exterior-2026.webp",
+      "assets/img/gallery/casa1/living-2026.jpg",
+      "assets/img/gallery/casa1/comedor-2026.jpg",
+      "assets/img/gallery/casa1/cocina-2026.jpg",
       "assets/img/gallery/casa1/quincho-exterior-2026.jpg",
       "assets/img/gallery/casa1/quincho-2026.jpg",
       "assets/img/gallery/casa1/quincho-interior-2026.jpg",
       "assets/img/gallery/casa1/parrilla-2026.jpg",
       "assets/img/gallery/casa1/cocina-quincho-2026.jpg",
       "assets/img/gallery/casa1/meson-2026.jpg",
+      "assets/img/gallery/casa1/lago-2026.jpg",
+      "assets/img/gallery/casa1/piscina-jardin-2026.jpg",
+      "assets/img/gallery/casa1/piscina-sol-2026.jpg",
+      "assets/img/gallery/casa1/piscina-2026.jpg",
+      "assets/img/gallery/casa1/jardin-2026.jpg",
+      "assets/img/gallery/casa1/fachada-2026.jpg",
+      "assets/img/gallery/casa1/entrada-lateral-2026.jpg",
       "assets/img/gallery/casa1/palmeras-2026.jpg",
       "assets/img/gallery/casa1/patio-2026.jpg",
       "assets/img/gallery/casa1/acceso-lago-2026.jpg",
@@ -112,24 +112,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!allPhotos.length) { galleryEl.style.display = "none"; return; }
     galleryEl.style.display = "grid";
-    galleryEl.innerHTML = allPhotos.map(img => `
-      <img src="${img.data}" class="gallery-thumb"
-           data-full="${img.data}"
-           alt="Foto ${house.displayName}" loading="lazy">
-    `).join("");
-    galleryEl.querySelectorAll(".gallery-thumb").forEach(thumb => {
-      thumb.addEventListener("click", () => openLightbox(thumb.dataset.full));
+    const photos = allPhotos.map(p=>p.data);
+    galleryEl.replaceChildren();
+    photos.forEach((src,i)=>{
+      const thumb=document.createElement('img');
+      thumb.src=src;thumb.loading='lazy';thumb.className='gallery-thumb';
+      thumb.alt=house.displayName+' · Foto '+(i+1);
+      thumb.tabIndex=0;thumb.setAttribute('role','button');
+      thumb.onclick=()=>openLightbox(photos,i,thumb);
+      thumb.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();thumb.click()}};
+      galleryEl.append(thumb);
     });
   }
 
-  function openLightbox(src) {
-    const lb = document.createElement("div");
-    lb.className = "lightbox";
-    lb.innerHTML = `<img src="${src}" alt="Foto ampliada">
-      <button class="lightbox-close">✕</button>`;
-    lb.querySelector(".lightbox-close").addEventListener("click", () => lb.remove());
-    lb.addEventListener("click", e => { if (e.target === lb) lb.remove(); });
-    document.body.appendChild(lb);
+  function openLightbox(photos,i,thumb) {
+    const box=document.createElement('dialog');
+    box.className='viewer';box.setAttribute('aria-label','Galería de '+house.displayName);
+    box.innerHTML='<button aria-label="Cerrar" class="close">×</button><img draggable="false"><div><button aria-label="Anterior">‹</button><output aria-live="polite"></output><button aria-label="Siguiente">›</button></div>';
+    const [close,prev,next]=box.querySelectorAll('button'),img=box.querySelector('img');
+    function move(step){
+      i=(i+step+photos.length)%photos.length;
+      img.src=photos[i];img.alt=house.displayName+' · Foto '+(i+1);
+      box.querySelector('output').textContent=(i+1)+' de '+photos.length;
+    }
+    prev.onclick=()=>move(-1);next.onclick=()=>move(1);close.onclick=()=>box.close();
+    box.onclick=e=>{if(e.target===box)box.close()};
+    box.onkeydown=e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)};
+    let start;
+    box.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
+    box.ontouchend=e=>{
+      if(!start)return;
+      const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+      start=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){e.preventDefault();move(dx<0?1:-1)}
+    };
+    box.onclose=()=>{box.remove();thumb.focus({preventScroll:true})};
+    document.body.append(box);move(0);box.showModal();
   }
 
   // ── Mapa ─────────────────────────────────────────────────
@@ -205,7 +222,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     html += `
       <div style="font-size:0.74rem;opacity:0.78;margin-top:8px;padding-top:6px;border-top:1px dashed rgba(0,0,0,0.12)">
-        ℹ️ Cobro <strong>por noche</strong> (check-in 12:30 hrs a check-out 12:00 hrs del día siguiente), no por día. Adultos y niños cuentan dentro de las 8 personas.
+        ℹ️ Cobro <strong>por noche</strong> (ingreso 12:30 hrs a retiro 12:00 hrs del día siguiente), no por día. Adultos y niños cuentan dentro de las 8 personas.
       </div>
       <div class="price-summary-total">
         <span>💰 TOTAL (${result.nights} ${nightLabel} · ${persons} personas)</span>
@@ -294,7 +311,7 @@ document.addEventListener("DOMContentLoaded", () => {
         `Fecha de salida: ${formatDateCL(checkOut)}\n` +
         `Estadía: ${nights} ${nightLabel}\n` +
         `Total estimado: ${formatCLP(result?.total || 0)}\n\n` +
-        (houseId===1 ? "¿Me pueden confirmar si está disponible para esas fechas? ¡Gracias!" : `Entiendo que la reserva se confirma una vez enviado y validado el comprobante de pago del abono de $100.000.`)
+        "Me gustaría consultar si tienen disponibilidad para estas fechas. ¡Muchas gracias!"
       );
 
       showToast(houseId===1 ? "Abriendo WhatsApp para tu consulta…" : "✅ Solicitud guardada. Abriendo WhatsApp...", "success");

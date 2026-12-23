@@ -1843,3 +1843,63 @@ body:not(.admin-page) .cal-day-header { font-size: .82rem; }
   .hero-title, .property-hero-title { font-size: clamp(1.8rem,8vw,2.5rem); }
   .booking-form input { font-size: 1rem; }
 }
+
+.new-cabin{display:inline-block;background:#e4f6e8;color:#145537;padding:6px 12px;border-radius:18px;font:700 .88rem/1.4 var(--font-body);margin:6px 0 10px;text-shadow:none}
+.translation{display:block;color:#496474;font-size:.8rem;margin-bottom:4px}
+html:has(.viewer[open]){overflow:hidden}
+.viewer[open]{position:fixed;inset:0;margin:0;padding:12px;border:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;background:#07121af7;color:white;display:grid;grid-template-rows:1fr auto;place-items:center;gap:12px;touch-action:pan-y pinch-zoom;box-sizing:border-box;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.viewer::backdrop{background:#07121a}
+.viewer img{max-width:100%;max-height:calc(100dvh - 110px);object-fit:contain;user-select:none;border-radius:10px}
+.viewer div{display:flex;gap:20px;align-items:center}
+.viewer output{min-width:80px;text-align:center;font-variant-numeric:tabular-nums}
+.viewer button{width:48px;height:48px;border-radius:50%;color:white;background:#223746;border:1px solid #ffffff55;font:32px/1 sans-serif;cursor:pointer}
+.viewer .close{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px}
+.viewer button:hover{background:#226487}
+.admin-page{--font-display:var(--font-body);color:#eef5ff}
+.admin-page :is(input,select,button,textarea){font-family:inherit;max-width:100%;min-height:44px}
+.admin-page :is(input,select,textarea){font-size:16px!important;min-width:0}
+.admin-page :is(.admin-card,.admin-panel,.admin-content,.admin-stat-card){min-width:0;overflow-wrap:anywhere}
+.admin-page .admin-page-subtitle,.admin-page .stat-label,.admin-page .admin-form-group label{color:#bacee1}
+.quick{display:flex;gap:10px;margin-bottom:16px}
+.quick button,#guestSearch{padding:10px 14px;border:1px solid #435972;border-radius:12px;background:#21374e;color:white;font-weight:600;cursor:pointer}
+.quick button:first-child{background:#9de4ce;color:#10392e}
+#guestSearch{width:100%;margin-bottom:16px;cursor:text}
+#guestSearch::placeholder{color:#c3d3e2}
+#panelSolicitudes [aria-pressed=true]{outline:2px solid #b3eada;outline-offset:2px}
+#assignments h4{margin:16px 0 6px;color:#ade4ff}
+#assignments>div{padding:10px 0;border-top:1px solid #ffffff22}
+#units summary{padding:14px 0;color:#a8edd6;font-weight:bold}
+#nights table{table-layout:fixed;border-spacing:3px}
+#nights th:first-child{width:46px}
+#nights td{border-radius:5px}
+#nights .free{background:#124136}
+#nights .blocked{background:#614328}
+#nights .booked{background:#264c71}
+@media(max-width:900px){
+.admin-layout{grid-template-columns:minmax(0,1fr);height:auto}
+.admin-sidebar{position:static;height:auto;padding:12px;display:grid;grid-template-columns:1fr auto;gap:10px}
+.admin-sidebar-logo{font:700 1rem var(--font-body);margin:0;padding:6px 0;border:0;align-self:center}
+.admin-sidebar-logo small,.admin-sidebar-footer a{display:none!important}
+.admin-sidebar-footer{padding:0;margin:0;border:0;grid-row:1;grid-column:2}
+.admin-logout{padding:10px;font-size:.84rem}
+.admin-sidebar nav{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.admin-sidebar .admin-nav-item{margin:0;padding:8px 1px;min-height:48px;justify-content:center;gap:2px;border:0;border-radius:9px;background:#ffffff0c;font-size:.8rem;color:#dbeafe}
+.admin-sidebar .admin-nav-item.active{background:#acf0d9;color:#0f3a34}
+.admin-sidebar .nav-icon{display:none}
+#solicitudesBadge{margin-left:2px!important}
+.admin-content{padding:18px 12px;overflow:visible}
+.admin-page-title{font-size:1.35rem}
+.admin-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.admin-stat-card,.admin-card{padding:14px}
+.admin-stat-card .stat-label{font-size:.72rem;letter-spacing:.02em}
+.admin-page .admin-form-row,#panelEdit [style*="grid-template-columns"],#panelReservations [style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr)!important}
+.admin-page .reservation-table,.reservation-table tbody,.reservation-table tr{display:block;min-width:0}
+.reservation-table thead{display:none}
+.reservation-table tr{border-radius:12px;padding:9px;background:#ffffff08;margin-bottom:12px}
+.reservation-table td{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;white-space:normal;text-align:right}
+.reservation-table td[data-label]::before{content:attr(data-label);color:#bed2e3;text-align:left;flex-shrink:0}
+#solicitudesList [style*="grid-template-columns"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#solicitudesList button{white-space:normal;padding:10px 5px!important}
+#units button,#units input{white-space:normal;margin:4px 0;width:100%}
+#nights table{font-size:.77rem}
+}

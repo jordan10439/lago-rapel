@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin – Panel de Gestión | Mirador Llallauquén</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body class="admin-page">
+
+  <!-- ═══ LOGIN ═══ -->
+  <div id="loginSection" class="admin-login" style="display:flex">
+    <div class="login-card">
+      <div class="login-logo">🏡</div>
+      <h1 class="login-title">Panel Admin</h1>
+      <p class="login-subtitle">Mirador Llallauquén · Casas y cabañas vacacionales</p>
+
+      <div role="alert" id="loginError" class="login-error"></div>
+
+      <form id="loginForm">
+        <div class="admin-form-group">
+          <label>Usuario</label>
+          <input type="text" id="loginUser" required autocomplete="username">
+        </div>
+        <div class="admin-form-group" style="margin-bottom:20px">
+          <label>Contraseña</label>
+          <input type="password" id="loginPass" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Ingresar →</button>
+      </form>
+
+      <p style="margin-top:20px;font-size:0.78rem;color:rgba(255,255,255,0.3);text-align:center">
+        Acceso restringido solo para administradores
+      </p>
+      <a href="index.html" style="display:block;text-align:center;margin-top:12px;font-size:0.82rem;color:rgba(255,255,255,0.4);">
+        ← Volver al sitio
+      </a>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+<script>
+const form=document.getElementById('loginForm');
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const button=form.querySelector('button'),error=document.getElementById('loginError');
+ button.disabled=true;
+ try{
+   await bookingAPI({op:'login',user:document.getElementById('loginUser').value.trim(),pass:document.getElementById('loginPass').value});
+   location.replace('/gestion-rapel');
+ }catch(err){error.textContent=err.message;error.classList.add('show');button.disabled=false}
+};
+</script></body></html>

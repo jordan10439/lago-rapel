@@ -25,7 +25,7 @@
         <a href="index.html#faq"     class="nav-link">FAQ</a>
         <a href="casa1.html"         class="nav-link">Ver Casa 1 →</a>
         <a href="cabana2.html"       class="nav-link">Ver Cabaña 2 →</a>
-        <a href="admin.html"         class="nav-link nav-admin">⚙️ Admin</a>
+
       </div>
       <button class="nav-toggle" id="navToggle">☰</button>
     </div>
@@ -36,7 +36,7 @@
     <img id="heroImg" src="assets/img/casa2_exterior.png" alt="Cabaña 1 – Santa Eliana 353, Mirador Llallauquén" class="property-hero-img">
     <div class="property-hero-overlay" style="background:linear-gradient(to bottom,rgba(45,90,61,.3) 0%,rgba(45,90,61,.7) 100%)"></div>
     <div class="property-hero-content">
-      <h1 class="property-hero-title" id="propertyTitle">Cabaña 1 – Santa Eliana 353</h1>
+      <span class="new-cabin">Cabaña nueva · Construida en 2026</span><h1 class="property-hero-title" id="propertyTitle">Cabaña 1 – Santa Eliana 353</h1>
       <div class="property-hero-address">
         <span>📍</span>
         <span id="propertyAddress">Santa Eliana 353, Llallauquén, Lago Rapel</span>
@@ -70,14 +70,14 @@
               <div class="checkin-item">
                 <span class="checkin-icon">🟢</span>
                 <div>
-                  <strong>Check-in</strong>
+                  <strong>Check-in</strong><small class="translation">Ingreso</small>
                   <span>Desde las 12:30 del día</span>
                 </div>
               </div>
               <div class="checkin-item">
                 <span class="checkin-icon">🔴</span>
                 <div>
-                  <strong>Check-out</strong>
+                  <strong>Check-out</strong><small class="translation">Retiro</small>
                   <span>Hasta las 12:00 del día</span>
                 </div>
               </div>
@@ -208,24 +208,8 @@
                 </div>
               </div>
 
-              <!-- Abono notice -->
-              <div style="background:#fef2f2;border:1.5px solid #dc2626;border-radius:10px;padding:14px;margin-bottom:16px;font-size:0.82rem;color:#7f1d1d;line-height:1.6;">
-                ⚠️ <strong>Para confirmar la reserva se requiere un abono de $100.000.</strong><br>
-                La reserva solo quedará confirmada una vez recibido y validado el comprobante de pago.
-              </div>
-
-              <!-- Pre-button text -->
-              <p style="font-size:0.82rem;color:var(--text-light);margin-bottom:14px;line-height:1.5;text-align:center;">
-                Al confirmar, se enviará la solicitud al propietario por WhatsApp para coordinar el pago y validar la disponibilidad.
-              </p>
-
-              <button type="submit" class="btn btn-forest btn-full" id="submitBtn">
-                💬 Confirmar Reserva
-              </button>
-
-              <p style="font-size:0.74rem;color:var(--text-light);text-align:center;margin-top:10px;">
-                Se abrirá WhatsApp con los datos de tu reserva pre-escritos.
-              </p>
+              <button type="submit" class="btn btn-forest btn-full" id="submitBtn" style="white-space:normal">Consultar disponibilidad por WhatsApp</button>
+              <p style="font-size:.93rem;color:var(--text-mid);text-align:center;margin-top:12px">Se abrirá WhatsApp con tus fechas y el precio estimado. La consulta no confirma la reserva.</p>
             </form>
           </div>
         </aside>
@@ -259,7 +243,7 @@
       <p style="margin:12px 0;overflow-wrap:anywhere"><a href="mailto:miradorllallauquen@gmail.com" style="color:white;text-decoration:underline">miradorllallauquen@gmail.com</a></p>
       <div class="footer-bottom">
         <p>© 2026 Mirador Llallauquén · Casas y cabañas vacacionales · Lago Rapel, Chile</p>
-        <a href="admin.html" class="footer-admin">⚙️ Admin</a>
+
       </div>
     </div>
   </footer>

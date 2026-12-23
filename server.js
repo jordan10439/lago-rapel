@@ -30,10 +30,18 @@ http.createServer(async(req,res)=>{
   res.setHeader('Content-Security-Policy',"frame-ancestors 'none'; base-uri 'none'; object-src 'none'");
   try{
     let path=decodeURIComponent(new URL(req.url,'http://local').pathname);
+    const sid=(req.headers.cookie||'').match(/(?:^|; )rapel=([a-f0-9]{64})/)?.[1];
+    const admin=sessions.get(sid)>Date.now();
     if(path!=='/api'){
+      check(!/^\/admin(?:\.html)?\/?$/i.test(path),'No encontrado',404);
+      if(path==='/gestion-rapel'){
+        res.setHeader('X-Robots-Tag','noindex, nofollow');
+        path=admin?'/admin.html':'/login.html';
+      }
+      if(path.toLowerCase()==='/js/admin.js')check(admin,'Inicia sesión',401);
       if(path==='/')path='/index';
-      if(/^\/(index|admin|casa1|cabana[12])$/.test(path))path+='.html';
-      check(/^\/(?:(?:index|admin|casa1|cabana[12])\.html|js\/(?:main|admin|storage|calendar|property|config)\.js|css\/[\w.-]+\.css|assets\/[\w ./ñáéíóú()-]+)$/i.test(path)&&!path.includes('..'),'No encontrado',404);
+      if(/^\/(index|casa1|cabana[12])$/.test(path))path+='.html';
+      check(/^\/(?:(?:index|login|admin|casa1|cabana[12])\.html|js\/(?:main|admin|storage|calendar|property|config)\.js|css\/[\w.-]+\.css|assets\/[\w ./ñáéíóú()-]+)$/i.test(path)&&!path.includes('..'),'No encontrado',404);
       const ext=path.split('.').pop().toLowerCase();
       check(Object.hasOwn(types,ext)&&fs.existsSync(__dirname+path),'No encontrado',404);
       res.setHeader('Content-Type',types[ext]);
@@ -42,8 +50,6 @@ http.createServer(async(req,res)=>{
     }
     res.setHeader('Content-Type','application/json');
     check(req.method==='POST'&&req.headers['content-type']==='application/json'&&(!req.headers.origin||new URL(req.headers.origin).host===req.headers.host),'Acceso denegado',403);
-    const sid=(req.headers.cookie||'').match(/(?:^|; )rapel=([a-f0-9]{64})/)?.[1];
-    const admin=sessions.get(sid)>Date.now();
     let body='';req.setEncoding('utf8');
     for await(const chunk of req){body+=chunk;check(body.length<(admin?2000000:5000))}
     const x=JSON.parse(body);check(typeof x?.op==='string');

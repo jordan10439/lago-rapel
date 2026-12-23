@@ -53,7 +53,7 @@ const CONFIG = {
       pricePerNight: 100000,
       extraPersonPrice: 10000,
       maxIncluded: 8,
-      description: "Cabaña independiente ubicada en Santa Eliana 353, frente al lago. Forma parte de un terreno con dos cabañas independientes. Cada cabaña cuenta con su propio quincho y espacios privados. Solo se comparte la piscina (piscina compartida), patios y algunos espacios comunes. Cuenta con WiFi y TV. Totalmente nueva del año, con todo nuevo.",
+      description: "Cabaña nueva, construida en 2026 frente al lago, en Santa Eliana 353. Tiene quincho propio, WiFi y TV. Comparte la piscina y el patio con la otra cabaña del terreno.",
       amenities: [
         { icon: "🛏️", text: "Dormitorios cómodos" },
         { icon: "🚿", text: "1 Baño" },
@@ -63,9 +63,9 @@ const CONFIG = {
         { icon: "🔥", text: "Quincho propio privado" },
         { icon: "📶", text: "WiFi" },
         { icon: "📺", text: "TV" },
-        { icon: "🌿", text: "Patios y espacios comunes" },
+        { icon: "🌿", text: "Patio compartido" },
         { icon: "🅿️", text: "Estacionamiento" },
-        { icon: "✨", text: "Totalmente nueva del año" }
+        { icon: "✨", text: "Construida en 2026" }
       ]
     },
     3: {
@@ -81,7 +81,7 @@ const CONFIG = {
       pricePerNight: 100000,
       extraPersonPrice: 10000,
       maxIncluded: 8,
-      description: "Cabaña independiente ubicada en Santa Eliana 353, frente al lago. Forma parte de un terreno con dos cabañas independientes. Cada cabaña cuenta con su propio quincho y espacios privados. Solo se comparte la piscina (piscina compartida), patios y algunos espacios comunes. Cuenta con WiFi y TV. Totalmente nueva del año, con todo nuevo.",
+      description: "Cabaña nueva, construida en 2026 frente al lago, en Santa Eliana 353. Tiene quincho propio, WiFi y TV. Comparte la piscina y el patio con la otra cabaña del terreno.",
       amenities: [
         { icon: "🛏️", text: "Dormitorios cómodos" },
         { icon: "🚿", text: "1 Baño" },
@@ -91,9 +91,9 @@ const CONFIG = {
         { icon: "🔥", text: "Quincho propio privado" },
         { icon: "📶", text: "WiFi" },
         { icon: "📺", text: "TV" },
-        { icon: "🌿", text: "Patios y espacios comunes" },
+        { icon: "🌿", text: "Patio compartido" },
         { icon: "🅿️", text: "Estacionamiento" },
-        { icon: "✨", text: "Totalmente nueva del año" }
+        { icon: "✨", text: "Construida en 2026" }
       ]
     }
   },
@@ -161,7 +161,7 @@ const CONFIG = {
       a: `<strong>No.</strong> Son propiedades <strong>completamente separadas</strong>:<br><br>
         <ul>
           <li>🏠 <strong>Casa 1 – Santa Eliana 294:</strong> casa individual, terreno propio, piscina privada, acceso al lago, WiFi y TV. No comparte nada con nadie.</li>
-          <li>🏡 <strong>Cabaña 1 y Cabaña 2 – Santa Eliana 353:</strong> dos cabañas independientes totalmente nuevas del año dentro del mismo terreno, frente al lago, con WiFi y TV. Tienen piscina compartida y patios en común entre sí, pero cada cabaña cuenta con su propio quincho y espacios privados.</li>
+          <li>🏡 <strong>Cabaña 1 y Cabaña 2 – Santa Eliana 353:</strong> dos cabañas independientes construidas en 2026 dentro del mismo terreno, frente al lago, con WiFi y TV. Tienen piscina compartida y patios en común entre sí, pero cada cabaña cuenta con su propio quincho y espacios privados.</li>
         </ul>`
     },
     {

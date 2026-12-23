@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
   StorageManager.getBlockedDates=id=>state.rows.filter(r=>r.status==='block'&&r.houseId===id).map(r=>({...r,start:r.checkIn,end:r.checkOut}));
   async function checkAuth(){
     try{state=await bookingAPI({op:'read'});showApp();draw()}
-    catch(e){if(state)alert(e.message)}
+    catch(e){if(state)alert(e.message);else location.reload()}
   }
   el('loginForm').onsubmit=async e=>{
     e.preventDefault();
@@ -45,6 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".admin-nav-item").forEach(item => {
     item.addEventListener("click", () => {
       const panel = item.dataset.panel;
+      window.scrollTo(0,0);document.querySelector('.admin-content').scrollTop=0;
       document.querySelectorAll(".admin-nav-item").forEach(i => i.classList.remove("active"));
       document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
       item.classList.add("active");
@@ -305,7 +306,16 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // ── Solicitudes de Reserva ─────────────────────────────
-  let currentFilter = "all";
+  let currentFilter = "pending";
+  el('guestSearch').oninput=renderSolicitudes;
+  document.querySelectorAll('.admin-nav-item,#logoutBtn').forEach(node=>{
+    node.tabIndex=0;node.setAttribute('role','button');
+    node.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();node.click()}};
+  });
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.go==='panelSolicitudes'){el('guestSearch').value='';filterSolicitudes('pending')}
+    document.querySelector('[data-panel="'+b.dataset.go+'"]').click();
+  });
 
   function loadSolicitudesPanel() {
     renderSolicitudes();
@@ -337,7 +347,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (currentFilter !== "all") {
       list = list.filter(r => r.status === currentFilter);
     }
-    list = list.slice().reverse();
+    const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const term=normalize(el('guestSearch').value.trim());
+    list=list.filter(r=>normalize([r.guestName,r.firstName,r.lastName,r.checkIn,r.checkOut,formatDateCL(r.checkIn),formatDateCL(r.checkOut)].join(' ')).includes(term)).reverse();
+    document.querySelectorAll('[id^="fBtn_"]').forEach(b=>b.setAttribute('aria-pressed',String(b.id==='fBtn_'+currentFilter)));
 
     if (!list.length) {
       const labels = {
@@ -346,7 +359,7 @@ document.addEventListener("DOMContentLoaded", () => {
         accepted: "No hay solicitudes aceptadas.",
         rejected: "No hay solicitudes rechazadas."
       };
-      container.innerHTML = `<div style="color:rgba(255,255,255,0.5);text-align:center;padding:40px;">${labels[currentFilter] || "Sin resultados."}</div>`;
+      container.innerHTML = `<div style="color:rgba(255,255,255,0.5);text-align:center;padding:40px;">${term ? "Sin resultados para esta búsqueda." : labels[currentFilter] || "Sin resultados."}</div>`;
       return;
     }
 
@@ -393,8 +406,8 @@ document.addEventListener("DOMContentLoaded", () => {
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;font-size:0.85rem;">
             <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">NOMBRE</span><strong style="color:#fff;">${req.firstName || ""} ${req.lastName || ""}</strong></div>
             <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">PERSONAS</span><strong style="color:#fff;">${req.persons} (${req.adults} adultos, ${req.children} niños)</strong></div>
-            <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">CHECK-IN</span><strong style="color:#fff;">${req.checkIn}</strong></div>
-            <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">CHECK-OUT</span><strong style="color:#fff;">${req.checkOut}</strong></div>
+            <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">INGRESO</span><strong style="color:#fff;">${req.checkIn}</strong></div>
+            <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">RETIRO</span><strong style="color:#fff;">${req.checkOut}</strong></div>
             <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">NOCHES</span><strong style="color:#fff;">${nights}</strong></div>
             <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">TOTAL ESTIMADO</span><strong style="color:#a3e635;font-size:1rem;">$${total}</strong></div>
           </div>
@@ -462,33 +475,41 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if(!state.ready)button(migration,'Habilitar confirmaciones',()=>confirm('¿Revisaste las reservas y bloqueos de todos los dispositivos anteriores?')&&change({op:'ready'}));
     const month=el('period').value;if(!month)return;
-    const list=state.rows.filter(r=>r.houseId!==1&&['accepted','block'].includes(r.status)&&r.checkIn.slice(0,7)<=month&&r.checkOut>month+'-01').sort((a,b)=>a.checkIn.localeCompare(b.checkIn));
+    const list=state.rows.filter(r=>['accepted','block'].includes(r.status)&&r.checkIn.slice(0,7)<=month&&r.checkOut>month+'-01').sort((a,b)=>a.checkIn.localeCompare(b.checkIn));
     const box=el('assignments');box.replaceChildren();
-    for(const id of [2,3]){
-      const h=document.createElement('h4');h.textContent='Cabaña física '+(id-1);box.append(h);
+    for(const id of [1,2,3]){
+      const h=document.createElement('h4');h.textContent=HOUSE_NAMES[id];box.append(h);
       const items=list.filter(r=>r.houseId===id);
       if(!items.length)box.append('Todo el mes disponible');
       for(const r of items){
         const line=document.createElement('div');box.append(line);
         line.textContent=r.checkIn+' → '+r.checkOut+' · '+(r.guestName||'Bloqueo · '+r.reason);
-        if(r.status==='block')continue;
+        if(r.status==='block'||id===1)continue;
         if(!r.locked&&!r.immutable)button(line,'Mover a Cabaña '+(4-id),()=>change({op:'move',id:r.id,unit:5-id},true));
         button(line,r.locked?'🔒 Desbloquear':'Fijar asignación',()=>change({op:'lock',id:r.id}));
       }
     }
     const table=document.createElement('table');
-    table.innerHTML='<thead><tr><th>Noche</th><th>Cabaña 1</th><th>Cabaña 2</th></tr></thead>';
+    table.innerHTML='<thead><tr><th>Noche</th><th>Casa 1</th><th>Cabaña 1</th><th>Cabaña 2</th></tr></thead>';
     const days=new Date(...month.split('-').map(Number),0).getDate();
     for(let i=1;i<=days;i++){
       const date=month+'-'+String(i).padStart(2,'0');
       const row=table.insertRow(-1);row.insertCell().textContent=i;
-      for(const id of [2,3]){
+      for(const id of [1,2,3]){
         const item=list.find(r=>r.houseId===id&&r.checkIn<=date&&date<r.checkOut);
         const cell=row.insertCell();cell.textContent=item?(item.guestName||item.reason):'Libre';
-        if(!item)cell.className='free';
+        cell.className=!item?'free':item.status==='block'?'blocked':'booked';
       }
     }
     el('nights').replaceChildren(table);
   }
+  const tables=document.querySelectorAll('.reservation-table');
+  for(const table of tables){
+    const label=()=>table.querySelectorAll('tbody tr').forEach(row=>Array.from(row.cells).forEach((c,i)=>{
+      if(!c.hasAttribute('colspan'))c.dataset.label=table.querySelectorAll('thead th')[i]?.textContent||'';
+    }));
+    new MutationObserver(label).observe(table,{subtree:true,childList:true});label();
+  }
+  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   checkAuth();
 });
