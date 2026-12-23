@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ── Hero ─────────────────────────────────────────────────
   const heroImg = document.getElementById("heroImg");
   if (heroImg) {
-    heroImg.src = customImg || house.img;
+    heroImg.src = houseId == 1 ? (customImg || house.img) : house.img;
     heroImg.alt = `${house.displayName} – ${CONFIG.brand.name}`;
   }
   const titleEl = document.getElementById("propertyTitle");
@@ -67,7 +67,10 @@ document.addEventListener("DOMContentLoaded", () => {
       "assets/img/gallery/cabanas/cocina-2026.jpg",
       "assets/img/gallery/cabanas/cocina-barra-2026.jpg",
       "assets/img/gallery/cabanas/lavaplatos-2026.jpg",
-      "assets/img/gallery/cabanas/parrilla-2026.jpg"
+      "assets/img/gallery/cabanas/parrilla-2026.jpg",
+      "assets/img/gallery/cabanas/fachada-2026.jpg",
+      "assets/img/gallery/cabanas/piscina-2026.jpg",
+      "assets/img/gallery/cabanas/vista-exterior-2026.jpg"
   ];
   const STATIC_GALLERY = {
     1: [
