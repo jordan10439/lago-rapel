@@ -1954,3 +1954,8 @@ html:has(.viewer[open]){overflow:hidden}
 #stayPick::backdrop{background:#020d19bb}
 #stayPick h2{font-size:19px;color:white}
 #pickRows button{display:block;width:100%;padding:16px 10px;font-size:16px;text-align:left;border:1px solid #ffffff55;color:white;border-radius:12px;margin:12px 0;cursor:pointer;overflow-wrap:anywhere}
+
+.cal-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;margin:6px 0 12px;color:#164661;font-size:14px}
+.cal-clear{cursor:pointer;font:inherit;font-weight:700;border:1px solid #91b8ca;background:#eef8ff;color:#115575;border-radius:12px;padding:8px 12px;min-height:44px}
+.cal-clear:disabled{opacity:.55;cursor:default}
+.cal-day:is(.selected-start,.selected-end).blocked-day{cursor:pointer;text-decoration:none;opacity:1}

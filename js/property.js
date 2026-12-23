@@ -159,6 +159,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // ── Calendar ─────────────────────────────────────────────
   const cal = new Calendar("calendarContainer", houseId, {
     onStart: () => {
+      for(const id of ['formCheckIn','formCheckOut']){
+        const field=document.getElementById(id);
+        if(field)field.value='';
+      }
       if(priceSummary)priceSummary.style.display="none";
       if(pricePlaceholder)pricePlaceholder.style.display="block";
     },
