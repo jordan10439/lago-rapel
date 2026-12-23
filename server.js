@@ -2,8 +2,8 @@
 const http=require('node:http'),fs=require('node:fs'),crypto=require('node:crypto');
 const {DatabaseSync}=require('node:sqlite');
 const {handle,check}=require('./data');
-const {ADMIN_PASSWORD,RAILWAY_VOLUME_MOUNT_PATH,PORT}=process.env;
-if(!ADMIN_PASSWORD || ADMIN_PASSWORD.length<16 || !RAILWAY_VOLUME_MOUNT_PATH) throw Error('Configure volume and admin access');
+const {ADMIN_PASSWORD,ADMIN_EMAIL,RAILWAY_VOLUME_MOUNT_PATH,PORT}=process.env;
+if(!ADMIN_EMAIL || !/^[a-f0-9]{32}:[a-f0-9]{64}$/.test(ADMIN_PASSWORD) || !RAILWAY_VOLUME_MOUNT_PATH) throw Error('Configure volume and admin access');
 const db=new DatabaseSync(RAILWAY_VOLUME_MOUNT_PATH+'/reservas.sqlite');
 db.exec('PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS inventory(id INTEGER PRIMARY KEY CHECK(id=1),body TEXT NOT NULL)');
 db.prepare('INSERT OR IGNORE INTO inventory VALUES(1,?)').run(JSON.stringify({version:0,seq:0,ready:false,rows:[],imported:[]}));
@@ -23,7 +23,8 @@ function transact(x,admin){
 const sessions=new Map(),rates=new Map();
 setInterval(()=>{rates.clear();for(const [s,t] of sessions)if(t<Date.now())sessions.delete(s)},60000).unref();
 const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',svg:'image/svg+xml',ico:'image/x-icon',avif:'image/avif',woff2:'font/woff2'};
-const digest=v=>crypto.createHash('sha256').update(v).digest();
+const [salt,hash]=ADMIN_PASSWORD.split(':');
+const derive=require('node:util').promisify(crypto.scrypt);
 http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
@@ -62,7 +63,7 @@ http.createServer(async(req,res)=>{
     if(x.op==='login'||x.op==='logout'){
       let token='';
       if(x.op==='login'){
-        check(x.user==='admin'&&typeof x.pass==='string'&&crypto.timingSafeEqual(digest(x.pass),digest(ADMIN_PASSWORD)),'Datos incorrectos',401);
+        check(typeof x.user==='string'&&x.user.trim().toLowerCase()===ADMIN_EMAIL&&typeof x.pass==='string'&&crypto.timingSafeEqual(await derive(x.pass,salt,32),Buffer.from(hash,'hex')),'Datos incorrectos',401);
         token=crypto.randomBytes(32).toString('hex');sessions.set(token,Date.now()+28800000);
       }
       sessions.delete(sid);

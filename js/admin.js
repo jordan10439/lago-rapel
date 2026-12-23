@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
       await bookingAPI({op:'login',user:el('loginUser').value,pass:el('loginPass').value});
       el('loginPass').value='';
       await checkAuth();
-    }catch{el('loginError').textContent='Revisa el usuario y la contraseña o vuelve a intentarlo.';el('loginError').classList.add('show')}
+    }catch{el('loginError').textContent='Revisa el correo electrónico y la contraseña o vuelve a intentarlo.';el('loginError').classList.add('show')}
   };
   el('logoutBtn').onclick=async()=>{await bookingAPI({op:'logout'});location.reload()};
   function showApp() {
