@@ -1903,3 +1903,19 @@ html:has(.viewer[open]){overflow:hidden}
 #units button,#units input{white-space:normal;margin:4px 0;width:100%}
 #nights table{font-size:.77rem}
 }
+
+#stayDialog{margin:auto;width:min(445px,94vw);max-height:92dvh;overflow:auto;padding:20px;border:1px solid #45616a;border-radius:20px;background:#102336;color:#fff;color-scheme:dark}
+#stayDialog::backdrop{background:#020d19bb}
+#stayDialog h2{color:white;font-size:22px}
+#stayDialog p,#paySummary,.payRow{font-size:14px;line-height:1.5;white-space:normal;margin:6px 0}
+#stayFields{border:0;padding:0;margin:0;min-width:0}
+#stayFields[hidden]{display:none}
+#stayForm label{display:block;font-size:14px;margin:9px 0;min-width:0}
+#stayForm :is(input,select){display:block;width:100%;min-width:0;box-sizing:border-box;margin-top:4px;background:#192f43;color:white;border:1px solid #567283;border-radius:8px;padding:9px;font-size:16px}
+.payTimes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-page .payBtn,#stayClose{background:#a3e635;color:#132610;border:0;border-radius:10px;font-size:14px;font-weight:700;padding:10px 13px;cursor:pointer;min-height:44px;white-space:normal}
+#stayClose{background:#32495b;color:white}
+#newStay{margin-bottom:16px}
+.payRow .payBtn{margin-top:5px;font-size:13px}
+#stayError{color:#ffaca7}
+#outstanding,.payRow b{color:#bef264;font-weight:bold}

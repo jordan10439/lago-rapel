@@ -70,6 +70,8 @@ document.addEventListener("DOMContentLoaded", () => {
     setEl("stat-casa2",   accepted.filter(r => r.houseId === 2).length);
     setEl("stat-casa3",   accepted.filter(r => r.houseId === 3).length);
     setEl("stat-revenue", formatCLP(totalRevenue));
+    const known=accepted.filter(r=>r.paid!=null);
+    setEl('paySummary','Abonado '+formatCLP(known.reduce((s,r)=>s+r.paid,0))+' · Por cobrar '+formatCLP(known.reduce((s,r)=>s+r.totalPrice-r.paid,0))+' · Sin registrar '+(accepted.length-known.length));
 
     const upcoming = accepted
       .filter(r => r.checkOut >= today)
@@ -84,9 +86,9 @@ document.addEventListener("DOMContentLoaded", () => {
           <tr>
             <td><span class="res-badge house${r.houseId === 1 ? 1 : 2}">${HOUSE_NAMES[r.houseId] || r.houseName}</span></td>
             <td>${r.guestName || `${r.firstName || ""} ${r.lastName || ""}`}</td>
-            <td>${r.checkIn} → ${r.checkOut}</td>
+            <td>${r.checkIn} · ${r.arrival||"12:30"} → ${r.checkOut} · ${r.departure||"12:00"}</td>
             <td>${r.persons} personas</td>
-            <td>${formatCLP(r.totalPrice || 0)}</td>
+            <td>${payment(r)}</td>
           </tr>
         `).join("");
     }
@@ -123,11 +125,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const nights = r.nights || Math.round((new Date(r.checkOut) - new Date(r.checkIn)) / 86400000);
       return `<tr>
         <td>${r.guestName || `${r.firstName || ""} ${r.lastName || ""}`}</td>
-        <td>${r.checkIn}</td>
-        <td>${r.checkOut}</td>
+        <td>${r.checkIn} · ${r.arrival||"12:30"}</td>
+        <td>${r.checkOut} · ${r.departure||"12:00"}</td>
         <td>${nights}</td>
-        <td>${r.adults || 0}A + ${r.children || 0}N = ${r.persons}p</td>
-        <td>${formatCLP(r.totalPrice || 0)}</td>
+        <td>${r.persons} personas</td>
+        <td>${payment(r)}</td>
         <td><button class="del-btn" onclick="deleteSolicitud(${r.id})">🗑 Eliminar</button></td>
       </tr>`;
     }).join("");
@@ -405,11 +407,11 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;font-size:0.85rem;">
             <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">NOMBRE</span><strong style="color:#fff;">${req.firstName || ""} ${req.lastName || ""}</strong></div>
-            <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">PERSONAS</span><strong style="color:#fff;">${req.persons} (${req.adults} adultos, ${req.children} niños)</strong></div>
-            <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">INGRESO</span><strong style="color:#fff;">${req.checkIn}</strong></div>
-            <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">RETIRO</span><strong style="color:#fff;">${req.checkOut}</strong></div>
+            <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">PERSONAS</span><strong style="color:#fff;">${req.manual?req.persons+" · Manual":req.persons+" ("+req.adults+" adultos, "+req.children+" niños)"}</strong></div>
+            <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">INGRESO</span><strong style="color:#fff;">${req.checkIn} · ${req.arrival||"12:30"}</strong></div>
+            <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">RETIRO</span><strong style="color:#fff;">${req.checkOut} · ${req.departure||"12:00"}</strong></div>
             <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">NOCHES</span><strong style="color:#fff;">${nights}</strong></div>
-            <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">TOTAL ESTIMADO</span><strong style="color:#a3e635;font-size:1rem;">$${total}</strong></div>
+            <div><span style="color:rgba(255,255,255,0.45);display:block;font-size:0.72rem;margin-bottom:2px;">PAGOS</span><strong style="color:#a3e635;font-size:1rem;">${req.status==="rejected"?"$"+total:payment(req)}</strong></div>
           </div>
           ${req.status==='pending'&&req.houseId!==1?'<select class="chooseUnit" id="pick'+req.id+'"><option value="0">Asignación sugerida</option><option value="2">Cabaña 1</option><option value="3">Cabaña 2</option></select>':''}
           ${actionBtns}
@@ -417,6 +419,50 @@ document.addEventListener("DOMContentLoaded", () => {
     }).join("");
   }
 
+  const dlg=el('stayDialog'),form=el('stayForm'),fields=form.elements;
+  let editing,openedVersion;
+  function balance(){
+    const total=Number(fields.totalPrice.value),paid=Number(fields.paid.value);
+    fields.paid.max=String(total);
+    el('outstanding').textContent=!fields.totalPrice.value||!fields.paid.value?'Completa ambos montos':paid>total?'El abono supera el total':paid===total?'Pagado · Saldo $0':'Saldo pendiente '+formatCLP(total-paid);
+  }
+  function openStay(r){
+    editing=r;openedVersion=state.version;
+    form.reset();el('stayError').textContent='';
+    el('stayFields').hidden=el('stayFields').disabled=!!r;
+    el('stayTitle').textContent=r?'Pagos y horarios':'Reserva manual';
+    el('stayInfo').textContent=r?r.guestName+' · '+HOUSE_NAMES[r.houseId]+' · '+formatDateCL(r.checkIn)+' al '+formatDateCL(r.checkOut):'Al guardar se confirmará la reserva y se ocuparán las noches seleccionadas.';
+    fields.totalPrice.value=r?.totalPrice??'';
+    fields.paid.value=r?(r.paid??''):0;
+    fields.arrival.value=r?.arrival||'12:30';fields.departure.value=r?.departure||'12:00';
+    el('staySave').textContent=r?'Guardar':'Confirmar reserva';
+    balance();dlg.showModal();dlg.scrollTop=0;
+  }
+  el('newStay').onclick=()=>openStay();
+  el('stayClose').onclick=()=>dlg.close();
+  form.oninput=balance;
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(form));
+    for(const key of ['houseId','persons','paid','totalPrice'])if(key in data)data[key]=Number(data[key]);
+    el('staySave').disabled=true;
+    try{
+      await bookingAPI({...data,op:editing?'payment':'manual',id:editing?.id,version:openedVersion});
+      dlg.close();
+      await refresh().catch(()=>location.reload());
+      showAdminToast('Cambios guardados','success');
+    }catch(err){el('stayError').textContent=err.message}
+    finally{el('staySave').disabled=false}
+  };
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-stay]');
+    if(b)openStay(state.rows.find(r=>r.id===Number(b.dataset.stay)));
+  });
+  function payment(r){
+    return '<div class="payRow">Total '+formatCLP(r.totalPrice||0)+'<br>'+
+    (r.paid==null?'Abono sin registrar':'Abonado '+formatCLP(r.paid)+'<br><b>Saldo '+formatCLP(r.totalPrice-r.paid)+'</b>')+
+    '<br><button type="button" class="payBtn" data-stay="'+r.id+'">Editar pagos y horarios</button></div>';
+  }
   async function refresh(){
     const fresh=await bookingAPI({op:'read'});
     if(fresh.version<state.version)return;
@@ -484,6 +530,7 @@ document.addEventListener("DOMContentLoaded", () => {
       for(const r of items){
         const line=document.createElement('div');box.append(line);
         line.textContent=r.checkIn+' → '+r.checkOut+' · '+(r.guestName||'Bloqueo · '+r.reason);
+        if(r.status==='accepted'){line.append(' · Salida '+(r.departure||'12:00'));button(line,'Pagos y horarios',()=>openStay(r))}
         if(r.status==='block'||id===1)continue;
         if(!r.locked&&!r.immutable)button(line,'Mover a Cabaña '+(4-id),()=>change({op:'move',id:r.id,unit:5-id},true));
         button(line,r.locked?'🔒 Desbloquear':'Fijar asignación',()=>change({op:'lock',id:r.id}));

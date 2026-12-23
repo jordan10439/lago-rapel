@@ -47,7 +47,23 @@ function handle(state,x,admin){
   })};
   check(x.version===state.version,'Hay cambios recientes. Actualiza el panel.',409);
   const r=rows.find(a=>a.id===x.id);
-  if(x.op==='import'){
+  if(x.op==='manual'||x.op==='payment'){
+    const {totalPrice,paid,arrival,departure}=x;
+    check([totalPrice,paid].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=9999999999)&&paid<=totalPrice,'Revisa el total y el abono.');
+    check([arrival,departure].every(t=>typeof t==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)),'Revisa los horarios.');
+    let item=r;
+    if(x.op==='manual'){
+      check(state.ready,'Revisa primero los datos anteriores en el resumen.');
+      const guestName=clean(x.guestName), dates=range(x);
+      const nights=(Date.parse(dates.checkOut)-Date.parse(dates.checkIn))/day;
+      check(guestName&&nights<=3660&&Number.isInteger(x.persons)&&x.persons>0&&x.persons<=10000,'Revisa el nombre, las fechas y los huéspedes.');
+      check(!busy(rows).some(a=>a.houseId===dates.houseId&&overlap(a,dates)),conflict,409);
+      const now=new Date().toISOString();
+      item={...dates,origin:dates.houseId,guestName,firstName:guestName,lastName:'',persons:x.persons,nights,status:'accepted',locked:dates.houseId!==1,assigned:true,createdAt:now,acceptedAt:now,manual:true};
+    }else check(item&&['pending','accepted'].includes(item.status),'Reserva no disponible.');
+    Object.assign(item,{totalPrice,paid,arrival,departure});
+    if(x.op==='manual')add(item);
+  }else if(x.op==='import'){
     const incoming=x.requests;
     for(const h of x.history||[]){
       const key='h'+clean(String(h.id))+'-'+h.houseId;

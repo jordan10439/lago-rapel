@@ -83,6 +83,25 @@
 
     <!-- ─── CONTENT ─── -->
     <div class="admin-content">
+<button id="newStay" class="payBtn">＋ Reserva manual</button>
+<dialog id="stayDialog" aria-labelledby="stayTitle">
+<form id="stayForm">
+<h2 id="stayTitle"></h2><p id="stayInfo"></p>
+<fieldset id="stayFields">
+<label>Nombre del huésped<input name="guestName" required maxlength="180" autocomplete="off"></label>
+<label>Alojamiento<select name="houseId"><option value="1">Casa 1</option><option value="2">Cabaña 1</option><option value="3">Cabaña 2</option></select></label>
+<label>Personas<input type="number" name="persons" value="2" min="1" max="10000" required inputmode="numeric"></label>
+<label>Ingreso<input type="date" name="checkIn" required></label>
+<label>Salida<input type="date" name="checkOut" required></label>
+</fieldset>
+<div class="payTimes"><label>Hora de ingreso<input name="arrival" type="time" required value="12:30"></label>
+<label>Hora de salida<input name="departure" type="time" required value="12:00"></label></div>
+<label>Total acordado ($)<input name="totalPrice" type="number" min="0" max="9999999999" required inputmode="numeric"></label>
+<label>Abonos acumulados ($)<input name="paid" type="number" min="0" required inputmode="numeric"></label>
+<output id="outstanding" aria-live="polite"></output>
+<p id="stayError" role="alert"></p>
+<div class="payTimes"><button type="button" id="stayClose">Cancelar</button><button id="staySave" class="payBtn">Guardar</button></div>
+</form></dialog>
 
       <!-- ══ DASHBOARD ══ -->
       <div id="panelDashboard" class="admin-panel active">
@@ -120,8 +139,8 @@
             <div class="stat-value" id="stat-casa3">0</div>
           </div>
           <div class="admin-stat-card gold">
-            <div class="stat-label">Ingresos Estimados</div>
-            <div class="stat-value" id="stat-revenue" style="font-size:1.2rem">$0</div>
+            <div class="stat-label">Total acordado</div>
+            <div class="stat-value" id="stat-revenue" style="font-size:1.2rem">$0</div><div id="paySummary"></div>
           </div>
         </div>
 
@@ -143,7 +162,7 @@
                   <th>Nombre</th>
                   <th>Fechas</th>
                   <th>Personas</th>
-                  <th>Total</th>
+                  <th>Pagos</th>
                 </tr>
               </thead>
               <tbody id="upcomingBody">
@@ -219,7 +238,7 @@
                     <th>Retiro</th>
                     <th>Noches</th>
                     <th>Personas</th>
-                    <th>Total</th>
+                    <th>Pagos</th>
                     <th>Acciones</th>
                   </tr>
                 </thead>
@@ -244,7 +263,7 @@
                     <th>Retiro</th>
                     <th>Noches</th>
                     <th>Personas</th>
-                    <th>Total</th>
+                    <th>Pagos</th>
                     <th>Acciones</th>
                   </tr>
                 </thead>
@@ -269,7 +288,7 @@
                     <th>Retiro</th>
                     <th>Noches</th>
                     <th>Personas</th>
-                    <th>Total</th>
+                    <th>Pagos</th>
                     <th>Acciones</th>
                   </tr>
                 </thead>
