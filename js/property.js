@@ -52,6 +52,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const galleryEl = document.getElementById("photoGallery");
 
   // Fotos estáticas por propiedad (archivos en el servidor)
+  const cabinPhotos = [
+      "assets/img/gallery/cabanas/sala-2026.jpg",
+      "assets/img/gallery/cabanas/comedor-2026.jpg",
+      "assets/img/gallery/cabanas/sala-tv-2026.jpg",
+      "assets/img/gallery/cabanas/barra-2026.jpg",
+      "assets/img/gallery/cabanas/cocina-2026.jpg",
+      "assets/img/gallery/cabanas/cocina-barra-2026.jpg",
+      "assets/img/gallery/cabanas/lavaplatos-2026.jpg",
+      "assets/img/gallery/cabanas/matrimonial-2026.jpg",
+      "assets/img/gallery/cabanas/camarote-2026.jpg",
+      "assets/img/gallery/cabanas/cama-ventana-2026.jpg"
+  ];
   const STATIC_GALLERY = {
     1: [
       "assets/img/gallery/casa1/lago-2026.jpg",
@@ -82,8 +94,8 @@ document.addEventListener("DOMContentLoaded", () => {
       "assets/img/gallery/casa1/acceso-lago-2026.jpg",
       "assets/img/gallery/casa1/atardecer-2026.jpg"
     ],
-    2: [], // Cabaña 1 – subir fotos desde Admin
-    3: []  // Cabaña 2 – subir fotos desde Admin
+    2: cabinPhotos,
+    3: cabinPhotos
   };
 
   if (galleryEl) loadGallery();
