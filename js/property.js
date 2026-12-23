@@ -55,15 +55,25 @@ document.addEventListener("DOMContentLoaded", () => {
   const STATIC_GALLERY = {
     1: [
       "assets/img/gallery/casa1/lago-2026.jpg",
-            "assets/img/gallery/casa1/living-2026.jpg",
-            "assets/img/gallery/casa1/comedor-2026.jpg",
-            "assets/img/gallery/casa1/dormitorio-2026.jpg",
-            "assets/img/gallery/casa1/camas-2026.jpg",
-            "assets/img/gallery/casa1/camarote-2026.jpg",
-            "assets/img/gallery/casa1/quincho-2026.jpg",
-            "assets/img/gallery/casa1/parrilla-2026.jpg",
-            "assets/img/gallery/casa1/cocina-quincho-2026.jpg",
-            "assets/img/gallery/casa1/meson-2026.jpg"
+      "assets/img/gallery/casa1/piscina-2026.jpg",
+      "assets/img/gallery/casa1/jardin-2026.jpg",
+      "assets/img/gallery/casa1/living-2026.jpg",
+      "assets/img/gallery/casa1/comedor-2026.jpg",
+      "assets/img/gallery/casa1/cocina-2026.jpg",
+      "assets/img/gallery/casa1/dormitorio-2026.jpg",
+      "assets/img/gallery/casa1/camas-2026.jpg",
+      "assets/img/gallery/casa1/camarote-2026.jpg",
+      "assets/img/gallery/casa1/bano-2026.jpg",
+      "assets/img/gallery/casa1/quincho-exterior-2026.jpg",
+      "assets/img/gallery/casa1/quincho-2026.jpg",
+      "assets/img/gallery/casa1/quincho-interior-2026.jpg",
+      "assets/img/gallery/casa1/parrilla-2026.jpg",
+      "assets/img/gallery/casa1/cocina-quincho-2026.jpg",
+      "assets/img/gallery/casa1/meson-2026.jpg",
+      "assets/img/gallery/casa1/palmeras-2026.jpg",
+      "assets/img/gallery/casa1/patio-2026.jpg",
+      "assets/img/gallery/casa1/acceso-lago-2026.jpg",
+      "assets/img/gallery/casa1/atardecer-2026.jpg"
     ],
     2: [], // Cabaña 1 – subir fotos desde Admin
     3: []  // Cabaña 2 – subir fotos desde Admin
