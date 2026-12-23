@@ -13,10 +13,21 @@ const click=async(n,blocked=false)=>{c.handleDayClick({dataset:{date:'2032-01-'+
 await Promise.resolve();
 await click(10);await click(10);assert(!c.checkIn&&!arrival);
 await click(10);await click(13);assert(selected);
-await click(13,true);assert(!selected&&c.selecting&&arrival==='2032-01-10');
+await click(13);assert(!selected&&c.selecting&&arrival==='2032-01-13');
 await click(16);assert(selected);clear.onclick();await Promise.resolve();
 assert(!selected&&!c.checkIn&&!c.checkOut&&!arrival&&clear.disabled);
 await click(17,true);assert(!c.checkIn);
-await click(20);assert(c.checkIn);
+await click(23);await click(25);
+await click(25);await click(26);
+assert.equal(c.checkIn.getDate(),25);assert.equal(c.checkOut.getDate(),26);
+await click(26);await click(27);
+assert.equal(c.checkIn.getDate(),26);assert.equal(c.checkOut.getDate(),27);
+await click(23);await click(25);await click(26);await click(27);
+assert.equal(c.checkIn.getDate(),26);assert.equal(c.checkOut.getDate(),27);
+c.viewYear=2032;c.viewMonth=0;
+wrap.querySelector=key=>({dataset:{date:key.split('"')[1]},classList:{contains:()=>false}});
+c.renderMonth();click(23);click(25);click(25);click(26);
+await new Promise(resolve=>setImmediate(resolve));
+assert.equal(c.checkIn.getDate(),25);assert.equal(c.checkOut.getDate(),26);
 }
 })();

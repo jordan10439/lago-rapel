@@ -42,7 +42,7 @@ class Calendar {
 
   async renderMonth() {
     this.clearButton.disabled=!this.checkIn;
-    this.container.querySelector('.cal-note').textContent=!this.checkIn?'Elige el ingreso':this.checkOut?'Fechas seleccionadas':'Elige la salida';
+    this.container.querySelector('.cal-note').textContent=!this.checkIn?'Elige el ingreso':this.checkOut?'Toca otra fecha para cambiar el ingreso':'Elige la salida';
     const wrap = document.getElementById(`${this.container.id}_wrap`);
     const DAYS = ["Do","Lu","Ma","Mi","Ju","Vi","Sá"];
     const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
@@ -112,13 +112,14 @@ class Calendar {
       el.addEventListener("click", () => this.handleDayClick(el));
       el.addEventListener("mouseover", () => this.handleDayHover(el));
     });
-    const queued=this.queued;
-    this.queued=null;
+    const queued=this.queued?.shift();
     if(queued && queued.startsWith(monthKey)){
       const day=wrap.querySelector('[data-date="'+queued+'"]');
-      if(this.disabled.has(queued))showToast("Sin disponibilidad para esas fechas","error");
-      else if(day)this.handleDayClick(day);
-    }
+      if(this.disabled.has(queued)){
+        this.queued=null;
+        showToast("Sin disponibilidad para esas fechas","error");
+      }else if(day)this.handleDayClick(day);
+    }else this.queued=null;
   }
 
   getDayClasses(date) {
@@ -151,15 +152,8 @@ class Calendar {
 
   handleDayClick(el) {
     const clicked=el.dataset.date;
+    if(this.loading){(this.queued??=[]).push(clicked);return}
     if(this.checkIn && clicked===this.toDateStr(this.checkIn))return this.reset();
-    if(this.checkOut && clicked===this.toDateStr(this.checkOut)){
-      this.queued=null;
-      this.checkOut=null;
-      this.selecting=true;
-      this.options.onStart?.();
-      return this.renderMonth();
-    }
-    if(this.loading){this.queued=el.dataset.date;return}
     const dateStr = el.dataset.date;
     const date = new Date(dateStr + "T12:00:00");
 
