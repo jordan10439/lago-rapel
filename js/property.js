@@ -71,8 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "assets/img/gallery/cabanas/dic26-17.webp",
     "assets/img/gallery/cabanas/dic26-20.webp",
     "assets/img/gallery/cabanas/dic26-7.jpg",
-    "assets/img/gallery/cabanas/dic26-16.webp",
-    "assets/img/gallery/cabanas/dic26-10.webp"
+    "assets/img/gallery/cabanas/dic26-16.webp"
 ];
   const STATIC_GALLERY = {
     1: [
