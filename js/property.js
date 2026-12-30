@@ -53,25 +53,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Fotos estáticas por propiedad (archivos en el servidor)
   const cabinPhotos = [
-      "assets/img/gallery/cabanas/matrimonial-2026.jpg",
-      "assets/img/gallery/cabanas/matrimonial-ventanal-2026.jpg",
-      "assets/img/gallery/cabanas/camarote-2026.jpg",
-      "assets/img/gallery/cabanas/cama-ventana-2026.jpg",
-      "assets/img/gallery/cabanas/dormitorio-triple-2026.jpg",
-      "assets/img/gallery/cabanas/camarote-entrada-2026.jpg",
-      "assets/img/gallery/cabanas/bano-2026.jpg",
-      "assets/img/gallery/cabanas/sala-2026.jpg",
-      "assets/img/gallery/cabanas/comedor-2026.jpg",
-      "assets/img/gallery/cabanas/sala-tv-2026.jpg",
-      "assets/img/gallery/cabanas/barra-2026.jpg",
-      "assets/img/gallery/cabanas/cocina-2026.jpg",
-      "assets/img/gallery/cabanas/cocina-barra-2026.jpg",
-      "assets/img/gallery/cabanas/lavaplatos-2026.jpg",
-      "assets/img/gallery/cabanas/parrilla-2026.jpg",
-      "assets/img/gallery/cabanas/fachada-2026.jpg",
-      "assets/img/gallery/cabanas/piscina-2026.jpg",
-      "assets/img/gallery/cabanas/vista-exterior-2026.jpg"
-  ];
+    "assets/img/gallery/cabanas/dic26-13.webp",
+    "assets/img/gallery/cabanas/dic26-1.webp",
+    "assets/img/gallery/cabanas/dic26-5.webp",
+    "assets/img/gallery/cabanas/dic26-8.webp",
+    "assets/img/gallery/cabanas/dic26-4.webp",
+    "assets/img/gallery/cabanas/dic26-6.webp",
+    "assets/img/gallery/cabanas/dic26-3.webp",
+    "assets/img/gallery/cabanas/dic26-11.webp",
+    "assets/img/gallery/cabanas/dic26-9.webp",
+    "assets/img/gallery/cabanas/dic26-2.webp",
+    "assets/img/gallery/cabanas/dic26-14.webp",
+    "assets/img/gallery/cabanas/dic26-12.webp",
+    "assets/img/gallery/cabanas/dic26-18.webp",
+    "assets/img/gallery/cabanas/dic26-19.webp",
+    "assets/img/gallery/cabanas/dic26-15.webp",
+    "assets/img/gallery/cabanas/dic26-17.webp",
+    "assets/img/gallery/cabanas/dic26-20.webp",
+    "assets/img/gallery/cabanas/dic26-7.jpg",
+    "assets/img/gallery/cabanas/dic26-16.webp",
+    "assets/img/gallery/cabanas/dic26-10.webp"
+];
   const STATIC_GALLERY = {
     1: [
       "assets/img/gallery/casa1/matrimonial-jardin-2026.jpg",
